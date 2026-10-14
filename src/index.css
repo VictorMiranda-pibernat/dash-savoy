@@ -1,0 +1,362 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* =====================================================
+   * PALETA OFICIAL PIBERNAT E TEMA EXECUTIVO
+   * Fonte: https://pibernat.com.br (theme-color #0069D9)
+   * ===================================================== */
+
+  /* Azul Pibernat oficial e destaques executivos */
+  --color-pibernat-blue: #0069D9;
+  --color-pibernat-blue-hover: #0056B3;
+  --color-pibernat-blue-glow: rgba(0, 105, 217, 0.4);
+  --color-pibernat-red: #E30613;
+
+  /* Fundos: azul-marinho executivo com profundidade (DARK MODE padrão) */
+  --color-slate-950: #080E1A;
+  --color-slate-900: #0E1B2E;
+  --color-slate-850: #13243F;
+  --color-slate-800: #192F52;
+  --color-slate-700: #22406E;
+  --color-slate-600: #2C538C;
+}
+
+/* =====================================================
+ * DARK MODE (padrão — azul-marinho executivo)
+ * ===================================================== */
+:root,
+html.dark {
+  --bg-page:        #080E1A;
+  --bg-header:      #0E1B2E;
+  --bg-card:        #0E1B2E;
+  --bg-card-alt:    #192F52;
+  --bg-hover:       #13243F;
+  --bg-input:       #080E1A;
+  --bg-badge:       #0E1B2E;
+
+  --border-base:    #22406E;
+  --border-subtle:  rgba(34, 64, 110, 0.6);
+  --border-input:   #22406E;
+
+  --text-primary:   #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted:     #64748B;
+  --text-heading:   #FFFFFF;
+
+  --glass-bg:       rgba(14, 27, 46, 0.85);
+  --glass-border:   rgba(34, 64, 110, 0.6);
+
+  --scrollbar-track: #080E1A;
+  --scrollbar-thumb: #0069D9;
+
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.5);
+}
+
+/* =====================================================
+ * LIGHT MODE — profissional, branco e nítido
+ * ===================================================== */
+/* =====================================================
+ * LIGHT MODE — PROFISSIONAL, BRANCO, NÍTIDO E DE ALTO CONTRASTE
+ * ===================================================== */
+html.light {
+  --color-slate-950: #F8FAFC;
+  --color-slate-900: #FFFFFF;
+  --color-slate-850: #F1F5F9;
+  --color-slate-800: #E2E8F0;
+  --color-slate-700: #CBD5E1;
+  --color-slate-600: #94A3B8;
+
+  --bg-page:        #F1F5F9;
+  --bg-header:      #FFFFFF;
+  --bg-card:        #FFFFFF;
+  --bg-card-alt:    #F8FAFC;
+  --bg-hover:       #EFF6FF;
+  --bg-input:       #FFFFFF;
+  --bg-badge:       #F1F5F9;
+
+  --border-base:    #E2E8F0;
+  --border-subtle:  #CBD5E1;
+  --border-input:   #CBD5E1;
+
+  --text-primary:   #0F172A;
+  --text-secondary: #334155;
+  --text-muted:     #64748B;
+  --text-heading:   #0F172A;
+
+  --glass-bg:       rgba(255, 255, 255, 0.98);
+  --glass-border:   #E2E8F0;
+
+  --scrollbar-track: #F1F5F9;
+  --scrollbar-thumb: #0069D9;
+
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* =====================================================
+ * BASE GLOBAL — usa variáveis de tema
+ * ===================================================== */
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Scrollbar estilizada */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #3B82F6; }
+
+/* Seleção de texto premium */
+::selection { background: rgba(0, 105, 217, 0.45); color: #FFFFFF; }
+
+/* =====================================================
+ * GLASSMORPHISM — theme-aware
+ * ===================================================== */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.glass-panel-interactive {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-panel-interactive:hover {
+  border-color: rgba(59, 130, 246, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 105, 217, 0.25);
+}
+
+/* Brilhos e Efeitos Glow */
+.glow-blue   { box-shadow: 0 0 20px -2px rgba(0, 105, 217, 0.4); }
+.glow-emerald { box-shadow: 0 0 20px -2px rgba(16, 185, 129, 0.35); }
+.glow-amber  { box-shadow: 0 0 20px -2px rgba(245, 158, 11, 0.35); }
+.glow-purple { box-shadow: 0 0 20px -2px rgba(168, 85, 247, 0.35); }
+
+/* =====================================================
+ * THEME TOGGLE — animação giratória suave
+ * ===================================================== */
+@keyframes themeIconSpin {
+  0%   { transform: rotate(0deg) scale(1); opacity: 1; }
+  50%  { transform: rotate(180deg) scale(0.7); opacity: 0.5; }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+.animate-theme-spin {
+  animation: themeIconSpin 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =====================================================
+ * ANIMAÇÕES
+ * ===================================================== */
+@keyframes livePulse {
+  0%   { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70%  { transform: scale(1);    opacity: 1;   box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #10B981;
+  border-radius: 50%;
+  animation: livePulse 2s infinite ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* =====================================================
+ * LIGHT MODE — OVERRIDES DE ALTO CONTRASTE
+ * ===================================================== */
+
+/* --- FUNDOS ESCUROS -> BRANCO / CINZA CLARO --- */
+html.light .bg-slate-950,
+html.light .bg-slate-900,
+html.light .bg-slate-850,
+html.light .bg-slate-800 { 
+  background-color: #FFFFFF !important; 
+}
+
+html.light .bg-slate-950\/80,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-950\/60,
+html.light .bg-slate-900\/60,
+html.light .bg-slate-950\/40,
+html.light .bg-slate-900\/40 { 
+  background-color: #F8FAFC !important; 
+}
+
+html.light .bg-slate-700 { 
+  background-color: #F1F5F9 !important; 
+}
+
+/* --- BORDAS --- */
+html.light .border-slate-800,
+html.light .border-slate-700,
+html.light .border-slate-600,
+html.light [class*="border-slate-800"],
+html.light [class*="border-slate-700"] { 
+  border-color: #E2E8F0 !important; 
+}
+
+/* --- TEXTOS --- */
+html.light .text-white,
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light .text-slate-300 { 
+  color: #0F172A !important; 
+}
+
+html.light .text-slate-400 { 
+  color: #334155 !important; 
+}
+
+html.light .text-slate-500 { 
+  color: #64748B !important; 
+}
+
+html.light .text-slate-600 { 
+  color: #94A3B8 !important; 
+}
+
+/* --- BADGES E STATUS EM LIGHT MODE (ALTO CONTRASTE) --- */
+html.light .bg-emerald-950,
+html.light [class*="bg-emerald-950"] { 
+  background-color: #DCFCE7 !important; 
+  color: #14532D !important;
+  border-color: #86EFAC !important;
+}
+html.light [class*="bg-emerald-950"] * { 
+  color: #14532D !important;
+}
+
+html.light .bg-blue-950,
+html.light [class*="bg-blue-950"] { 
+  background-color: #DBEAFE !important; 
+  color: #1E40AF !important;
+  border-color: #93C5FD !important;
+}
+html.light [class*="bg-blue-950"] * { 
+  color: #1E40AF !important;
+}
+
+html.light .bg-amber-950,
+html.light [class*="bg-amber-950"] { 
+  background-color: #FEF3C7 !important; 
+  color: #78350F !important;
+  border-color: #FDE68A !important;
+}
+html.light [class*="bg-amber-950"] * { 
+  color: #78350F !important;
+}
+
+html.light .bg-rose-950,
+html.light [class*="bg-rose-950"] { 
+  background-color: #FFE4E6 !important; 
+  color: #881337 !important;
+  border-color: #FCA5A5 !important;
+}
+html.light [class*="bg-rose-950"] * { 
+  color: #881337 !important;
+}
+
+html.light .bg-purple-950,
+html.light [class*="bg-purple-950"] { 
+  background-color: #F3E8FF !important; 
+  color: #581C87 !important;
+  border-color: #D8B4FE !important;
+}
+html.light [class*="bg-purple-950"] * { 
+  color: #581C87 !important;
+}
+
+html.light .bg-cyan-950,
+html.light [class*="bg-cyan-950"] { 
+  background-color: #CFFAFE !important; 
+  color: #164E63 !important;
+  border-color: #A5F3FC !important;
+}
+html.light [class*="bg-cyan-950"] * { 
+  color: #164E63 !important;
+}
+
+html.light .bg-teal-950,
+html.light [class*="bg-teal-950"] { 
+  background-color: #CCFBF1 !important; 
+  color: #115E59 !important;
+  border-color: #99F6E4 !important;
+}
+html.light [class*="bg-teal-950"] * { 
+  color: #115E59 !important;
+}
+
+/* --- TABELAS --- */
+html.light table,
+html.light tbody,
+html.light tr { 
+  background-color: #FFFFFF !important; 
+}
+
+html.light thead,
+html.light thead tr,
+html.light thead th { 
+  background-color: #F1F5F9 !important;
+  color: #334155 !important;
+  border-color: #E2E8F0 !important;
+}
+
+html.light tbody tr:nth-child(even) { 
+  background-color: #F8FAFC !important;
+}
+
+html.light tbody tr:hover { 
+  background-color: #EFF6FF !important;
+}
+
+html.light td, html.light th {
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
+}
+
+/* --- INPUTS E SELECTS --- */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+html.light input::placeholder { color: #94A3B8 !important; }
+html.light option { background-color: #FFFFFF !important; color: #0F172A !important; }
+
+/* --- GRADIENTES --- */
+html.light [class*="from-slate"],
+html.light [class*="via-slate"],
+html.light [class*="to-slate"] {
+  background-image: none !important;
+  background-color: #FFFFFF !important;
+}
+
+/* --- DIVISÓRIAS --- */
+html.light hr,
+html.light [class*="divide-slate"] > * + * { border-color: #E2E8F0 !important; }

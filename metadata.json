@@ -1,0 +1,8 @@
+{
+  "name": "Lactalis KPI Dashboard",
+  "description": "Dashboard de performance logística e exportação Lactalis do Brasil com métricas de OTD, Lead Time, DDL e FCOMEX",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

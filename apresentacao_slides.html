@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apresentação Executiva: Dashboard de SLA & KPIs de Exportação — Lactalis do Brasil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #070b12;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .slide-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 0;
+    }
+    .slide {
+      width: 297mm;
+      height: 210mm;
+      min-width: 297mm;
+      min-height: 210mm;
+      max-width: 297mm;
+      max-height: 210mm;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14mm 18mm 10mm 18mm;
+      position: relative;
+      background: radial-gradient(circle at 85% 15%, rgba(30, 58, 138, 0.35) 0%, rgba(7, 11, 20, 0.98) 70%);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      page-break-after: always;
+      page-break-inside: avoid;
+      break-after: page;
+      break-inside: avoid;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+    .gradient-text-blue {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gradient-text-emerald {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    @media print {
+      html, body {
+        background-color: #070b12 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .slide-wrapper {
+        gap: 0 !important;
+        padding: 0 !important;
+      }
+      .slide {
+        width: 297mm !important;
+        height: 210mm !important;
+        min-height: 210mm !important;
+        max-height: 210mm !important;
+        page-break-after: always !important;
+        page-break-inside: avoid !important;
+        break-after: page !important;
+        break-inside: avoid !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGAÇÃO E BOTÃO DE IMPRESSÃO (NÃO APARECE NO PDF) -->
+  <div class="no-print fixed top-3 right-6 z-50 flex items-center gap-3 bg-slate-900/95 border border-slate-700 px-4 py-2 rounded-xl shadow-2xl backdrop-blur-xl">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-xs font-mono font-bold text-slate-300">A4 Landscape • 12 Slides Atualizados</span>
+    </div>
+    <div class="h-4 w-[1px] bg-slate-700"></div>
+    <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-blue-500/30 transition-all">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+      Gerar PDF Perfeito
+    </button>
+  </div>
+
+  <div class="slide-wrapper">
+
+    <!-- ========================================== -->
+    <!-- SLIDE 1: CAPA EXECUTIVA                    -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-1">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-blue-500/30">
+            L
+          </div>
+          <div>
+            <div class="text-[11px] font-mono font-bold tracking-widest text-blue-400 uppercase">Lactalis do Brasil & Pibernat Logística</div>
+            <div class="text-xs text-slate-400 font-medium">Divisão de Operações de Exportação & SLA</div>
+          </div>
+        </div>
+        <span class="px-3 py-0.5 rounded-full text-[11px] font-mono font-bold bg-blue-950/90 border border-blue-700 text-blue-300">
+          Outubro / 2026 • Apresentação Oficial Consolidada
+        </span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-indigo-950/80 border border-indigo-700/60 text-indigo-300 font-mono text-[10px] font-bold uppercase tracking-wider">
+          🚀 Guia Executivo, Manual de Métricas & Auditoria de Dados
+        </div>
+        
+        <h1 class="text-4xl font-black tracking-tight leading-tight">
+          Portal de Gestão de <span class="gradient-text-blue">SLAs, Custos & Performance</span> de Exportação
+        </h1>
+        
+        <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+          Acompanhamento estratégico em tempo real de ponta a ponta dos embarques da Lactalis. Da emissão da Nota Fiscal na fábrica (<span class="font-mono text-blue-300">EX0050</span>) até a entrega internacional (<span class="font-mono text-blue-300">ETA / Entrega</span>), integrando controle volumétrico, faturamento FOB, despesas operacionais e inteligência aduaneira.
+        </p>
+
+        <div class="grid grid-cols-4 gap-3 pt-1">
+          <div class="glass-card p-3 rounded-xl border-l-4 border-blue-500">
+            <div class="text-[10px] text-slate-400 font-mono uppercase">Pontualidade (OTD)</div>
+            <div class="text-lg font-bold text-white mt-0.5">≥ 95.0% Meta</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-cyan-500">
+            <div class="text-[10px] text-slate-400 font-mono uppercase">Deadlines (DDL)</div>
+            <div class="text-lg font-bold text-white mt-0.5">≥ 98.0% Cut-off</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-emerald-500">
+            <div class="text-[10px] text-slate-400 font-mono uppercase">Valor FOB & Custos</div>
+            <div class="text-lg font-bold text-emerald-400 mt-0.5">$23.65M • R$ 4.08M Desp.</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border-l-4 border-purple-500">
+            <div class="text-[10px] text-slate-400 font-mono uppercase">Data Lake BigQuery</div>
+            <div class="text-lg font-bold text-white mt-0.5">562 Processos Auditados</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Material Estratégico Preparado para a Diretoria e Equipe Operacional Lactalis</div>
+        <div>Página 01 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 2: CONTEXTO & ARQUITETURA DE DADOS   -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Contexto & Arquitetura</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 02 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">Como os Dados Chegam ao Painel em Tempo Real</h2>
+          <p class="text-xs text-slate-400">Sem processos manuais: integração contínua do Siscomex / FComex à nuvem BigQuery</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div class="glass-card p-4 rounded-xl space-y-2.5 border-t-4 border-blue-500">
+            <div class="w-8 h-8 rounded-lg bg-blue-950 flex items-center justify-center text-blue-400 font-bold font-mono text-sm">01</div>
+            <h3 class="text-sm font-bold text-white">Origem Siscomex & FComex</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Cada evento é registrado automaticamente: emissão da NF (<span class="font-mono text-blue-300">EX0050</span>), previsão de coleta (<span class="font-mono text-blue-300">EX0001</span>), parametrização DU-E (<span class="font-mono text-blue-300">EX0010</span>), Deadlines e previsões ETD/ETA.
+            </p>
+            <div class="text-[10px] font-mono text-blue-400 bg-blue-950/60 p-1.5 rounded border border-blue-900">
+              ✓ 562 processos sincronizados
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl space-y-2.5 border-t-4 border-cyan-500">
+            <div class="w-8 h-8 rounded-lg bg-cyan-950 flex items-center justify-center text-cyan-400 font-bold font-mono text-sm">02</div>
+            <h3 class="text-sm font-bold text-white">Data Lake BigQuery (Nuvem)</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Os dados brutos passam por regras de negócio, join multi-tabelas (Processos, DU-Es e Despesas) e cálculo de lead times em microssegundos, eliminando duplicidades e padronizando custos.
+            </p>
+            <div class="text-[10px] font-mono text-cyan-400 bg-cyan-950/60 p-1.5 rounded border border-cyan-900">
+              ✓ Sincronismo contínuo
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl space-y-2.5 border-t-4 border-emerald-500">
+            <div class="w-8 h-8 rounded-lg bg-emerald-950 flex items-center justify-center text-emerald-400 font-bold font-mono text-sm">03</div>
+            <h3 class="text-sm font-bold text-white">Dashboard Reativo</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Apresentação visual de alto padrão com relatórios operacionais completos, cálculo de Preço/kg, despesas rateadas e drill-down em 1 clique por fábrica, país, mês, modal e etapa do funil.
+            </p>
+            <div class="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 p-1.5 rounded border border-emerald-900">
+              ✓ 100% Interativo e responsivo
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-3 rounded-lg bg-slate-900/80 border border-slate-800 flex items-center justify-between text-xs font-mono">
+          <div class="text-slate-400">🛡️ <strong class="text-white">Perfil Duplo:</strong> Alternância entre <span class="text-blue-300">👔 Visão Cliente</span> (executiva limpa) e <span class="text-purple-300">🛠️ Visão Operação</span> (com auditoria técnica).</div>
+          <div class="text-emerald-400 font-bold">🟢 Cloud Run Ativo (South America)</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Lactalis do Brasil • Divisão de Logística & Comércio Exterior</div>
+        <div>Página 02 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 3: AS 8 MÉTRICAS PRINCIPAIS          -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Métricas Executivas</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 03 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-3.5">
+        <div>
+          <h2 class="text-2xl font-black text-white">Dicionário das Métricas Operacionais & SLAs</h2>
+          <p class="text-xs text-slate-400">O que cada número significa na prática e quais campos do sistema alimentam a fórmula</p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          
+          <div class="glass-card p-3 rounded-xl border border-blue-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-blue-400 font-bold uppercase">1. OTD (Pontualidade)</div>
+            <div class="text-xl font-black text-white">96.0% <span class="text-[10px] font-normal text-emerald-400 font-mono">Meta ≥95%</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Mede se o cliente recebeu na data combinada.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-blue-300">DATA_SOLICITACAO</span> vs <span class="text-blue-300">ETA</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-cyan-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-cyan-400 font-bold uppercase">2. Cumprimento DDL</div>
+            <div class="text-xl font-black text-white">98.0% <span class="text-[10px] font-normal text-emerald-400 font-mono">Meta ≥98%</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Mede entrega de docs antes do Cut-off.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-cyan-300">DEADLINE_DOCUMENTAL</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-purple-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-purple-400 font-bold uppercase">3. Lead Time Médio</div>
+            <div class="text-xl font-black text-white">24.5 d <span class="text-[10px] font-normal text-slate-400 font-mono">Meta ≤25d</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Tempo total da Emissão NF à entrega final.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-purple-300">DATA_EMISSAO_NF</span> a <span class="text-purple-300">ENTREGA</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-rose-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase">4. Taxa Ocorrências</div>
+            <div class="text-xl font-black text-white">0.0% <span class="text-[10px] font-normal text-emerald-400 font-mono">Meta ≤2%</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Processos com canal RFB não-verde/desvios.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-rose-300">CANAL_RFB</span> e <span class="text-rose-300">MOTIVO</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-amber-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-amber-400 font-bold uppercase">5. Docs em Aging</div>
+            <div class="text-xl font-black text-white">18 docs <span class="text-[10px] font-normal text-amber-400 font-mono">Pendentes</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Conhecimentos classificados por dias de aging.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Faixas: 0-3d, 4-7d, 8-15d e +15d
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-indigo-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-indigo-400 font-bold uppercase">6. Volume Total</div>
+            <div class="text-xl font-black text-white">8.437,8 t <span class="text-[10px] font-normal text-indigo-400 font-mono">Líquido</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Toneladas líquidas físicas reais.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-indigo-300">PESO_LIQUIDO / 1000</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-emerald-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase">7. Valor Total FOB</div>
+            <div class="text-xl font-black text-white">$23.65M <span class="text-[10px] font-normal text-emerald-400 font-mono">USD</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Faturamento FOB exportado (R$ 126.92M).</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-emerald-300">VALOR_USD / VMLE</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border border-slate-500/40 space-y-1.5">
+            <div class="text-[10px] font-mono text-slate-400 font-bold uppercase">8. Despesas Total</div>
+            <div class="text-xl font-black text-white">R$ 4.08M <span class="text-[10px] font-normal text-cyan-400 font-mono">Custos</span></div>
+            <p class="text-[10px] text-slate-300 leading-tight">Fretes, taxas locais/THC e estadias.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-slate-800 truncate">
+              Campos: <span class="text-slate-300">fcomex_exportacao.despesas</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Métricas Padronizadas conforme Escopo Oficial Lactalis FComex</div>
+        <div>Página 03 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 4: NOVO SLIDE DE PERFORMANCE & CUSTOS -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">Novos Destaques de Performance</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 04 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-mono text-[10px] font-bold uppercase">
+            ✨ Solicitação do Cliente Atendida
+          </div>
+          <h2 class="text-2xl font-black text-white mt-1">Visão Integrada de Faturamento FOB & Despesas Operacionais</h2>
+          <p class="text-xs text-slate-400">Quadros executivos lado a lado no topo do painel com desdobramento financeiro completo</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <!-- Card 1: Volume Físico -->
+          <div class="glass-card p-4 rounded-xl border-t-4 border-blue-500 space-y-2">
+            <div class="text-xs font-mono font-bold text-blue-400 uppercase">Volume Total Exportado</div>
+            <div class="text-3xl font-black text-white">8.437,81 <span class="text-sm font-normal text-slate-400">ton</span></div>
+            <p class="text-xs text-slate-300">Volume físico real expedido pelas plantas fabris.</p>
+            <div class="text-[11px] font-mono text-blue-300 bg-blue-950/60 p-2 rounded border border-blue-900 space-y-0.5">
+              <div>• 479 Embarques Reais</div>
+              <div>• 83 DLVs Ficta isoladas</div>
+            </div>
+          </div>
+
+          <!-- Card 2: Valor FOB -->
+          <div class="glass-card p-4 rounded-xl border-t-4 border-emerald-500 space-y-2">
+            <div class="text-xs font-mono font-bold text-emerald-400 uppercase">Valor Total Exportado</div>
+            <div class="text-3xl font-black text-emerald-300">$ 23.65M <span class="text-sm font-normal text-slate-400">USD</span></div>
+            <p class="text-xs text-slate-300">Equivalente a <strong>R$ 126.924.603,15</strong> faturados FOB.</p>
+            <div class="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 p-2 rounded border border-emerald-900 space-y-0.5">
+              <div>• Preço Médio: <strong>$ 2,80 / kg</strong></div>
+              <div>• R$ 15,04 / kg equivalente</div>
+            </div>
+          </div>
+
+          <!-- Card 3: Despesas Total -->
+          <div class="glass-card p-4 rounded-xl border-t-4 border-amber-500 space-y-2">
+            <div class="text-xs font-mono font-bold text-amber-400 uppercase">Despesas Total FComex</div>
+            <div class="text-3xl font-black text-amber-300">R$ 4.08M <span class="text-sm font-normal text-slate-400">BRL</span></div>
+            <p class="text-xs text-slate-300">Consolidação de todos os custos operacionais.</p>
+            <div class="text-[10px] font-mono text-amber-300 bg-amber-950/60 p-1.5 rounded border border-amber-900 grid grid-cols-2 gap-1">
+              <div>• Frete Int: R$ 1,73M</div>
+              <div>• Frete Loc: R$ 1,46M</div>
+              <div>• Taxas: R$ 828,5k</div>
+              <div>• Estadias: R$ 54,9k</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card p-3 rounded-lg bg-blue-950/40 border border-blue-800 text-xs font-mono flex items-center justify-between">
+          <span class="text-slate-300">💡 <strong>Gestão de Custos:</strong> As despesas representam ~3.2% do valor FOB total exportado.</span>
+          <span class="text-emerald-400 font-bold">100% dos Lançamentos Auditados</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Painel de Destaques de Performance Financeira • Lactalis do Brasil</div>
+        <div>Página 04 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 5: FUNIL DE SLA EM 5 ETAPAS          -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Esteira Operacional</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 05 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">As 5 Etapas do Funil de SLA</h2>
+          <p class="text-xs text-slate-400">Rastreamento cronológico com metas específicas e responsáveis para cada trecho</p>
+        </div>
+
+        <div class="grid grid-cols-5 gap-3">
+          
+          <div class="glass-card p-3 rounded-xl border-t-4 border-blue-500 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono font-bold text-blue-400 uppercase">Etapa 1</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Meta: 2d</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-tight">Emissão NF → Coleta</h3>
+            <p class="text-[11px] text-slate-300 leading-tight">Separação, estufagem e liberação da carga na planta.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1.5 border-t border-slate-800 space-y-0.5">
+              <div>Início: <span class="text-white">EX0050 (NF)</span></div>
+              <div>Fim: <span class="text-white">EX0001 (Coleta)</span></div>
+              <div class="text-blue-300 font-bold">Resp: Planta Lactalis</div>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border-t-4 border-cyan-500 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono font-bold text-cyan-400 uppercase">Etapa 2</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Meta: 3d</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-tight">Coleta → Desembaraço</h3>
+            <p class="text-[11px] text-slate-300 leading-tight">Trânsito interno rodoviário, MAPA/SIF e liberação DU-E.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1.5 border-t border-slate-800 space-y-0.5">
+              <div>Início: <span class="text-white">EX0001 (Coleta)</span></div>
+              <div>Fim: <span class="text-white">EX0010 (DU-E)</span></div>
+              <div class="text-cyan-300 font-bold">Resp: Pibernat / RFB</div>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border-t-4 border-indigo-500 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono font-bold text-indigo-400 uppercase">Etapa 3</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Meta: 3d</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-tight">Desembaraço → Partida</h3>
+            <p class="text-[11px] text-slate-300 leading-tight">Validação DDL Cut-off, liberação Siscomex e embarque.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1.5 border-t border-slate-800 space-y-0.5">
+              <div>Início: <span class="text-white">EX0010 (DU-E)</span></div>
+              <div>Fim: <span class="text-white">ETD (Embarque)</span></div>
+              <div class="text-indigo-300 font-bold">Resp: Armador / Porto</div>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border-t-4 border-purple-500 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono font-bold text-purple-400 uppercase">Etapa 4</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Meta: 5-22d</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-tight">Viagem Internacional</h3>
+            <p class="text-[11px] text-slate-300 leading-tight">Trânsito marítimo, rodoviário (Mercosul) ou aéreo.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1.5 border-t border-slate-800 space-y-0.5">
+              <div>Início: <span class="text-white">ETD Real</span></div>
+              <div>Fim: <span class="text-white">ETA Real</span></div>
+              <div class="text-purple-300 font-bold">Resp: Transp. Int.</div>
+            </div>
+          </div>
+
+          <div class="glass-card p-3 rounded-xl border-t-4 border-emerald-500 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-mono font-bold text-emerald-400 uppercase">Etapa 5</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">Meta: 2d</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-tight">Chegada → Entrega</h3>
+            <p class="text-[11px] text-slate-300 leading-tight">Atracação, liberação alfandegária e entrega ao cliente.</p>
+            <div class="text-[9px] font-mono text-slate-400 pt-1.5 border-t border-slate-800 space-y-0.5">
+              <div>Início: <span class="text-white">ETA Real</span></div>
+              <div>Fim: <span class="text-white">Data Entrega</span></div>
+              <div class="text-emerald-300 font-bold">Resp: Agente Destino</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="glass-card p-3 rounded-lg bg-blue-950/40 border border-blue-800 text-xs font-mono flex items-center justify-between">
+          <span class="text-slate-300">💡 <strong>Interatividade:</strong> Clicar em qualquer etapa recalcula todos os gráficos para aquela fase.</span>
+          <span class="text-blue-300 font-bold">Total Ponderado: ~24.5 dias</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Governança Operacional de SLA • Lactalis do Brasil</div>
+        <div>Página 05 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 6: INTERATIVIDADE NO LEAD TIME       -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Drill-Down Interativo</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 06 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">Interatividade Total ao Clicar nas Etapas</h2>
+          <p class="text-xs text-slate-400">Ao selecionar uma etapa, todos os 4 gráficos da página se adaptam instantaneamente</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div class="glass-card p-4 rounded-xl space-y-2">
+            <div class="text-xs font-mono font-bold text-cyan-400 uppercase">1. Gráfico Real vs Meta com Foco Luminoso</div>
+            <p class="text-xs text-slate-300">A barra da etapa selecionada ganha contorno e foco em 100% de opacidade, enquanto as demais ficam em segundo plano.</p>
+            <div class="h-20 bg-slate-950/80 rounded-lg p-2 flex items-end justify-around border border-slate-800">
+              <div class="text-center space-y-1 opacity-40"><div class="w-5 bg-cyan-600 h-8 rounded-t"></div><span class="text-[8px] font-mono">E1</span></div>
+              <div class="text-center space-y-1"><div class="w-5 bg-cyan-400 h-12 rounded-t ring-2 ring-white shadow-lg shadow-cyan-400/50"></div><span class="text-[8px] font-mono text-white font-bold">E2 (Ativa)</span></div>
+              <div class="text-center space-y-1 opacity-40"><div class="w-5 bg-cyan-600 h-10 rounded-t"></div><span class="text-[8px] font-mono">E3</span></div>
+              <div class="text-center space-y-1 opacity-40"><div class="w-5 bg-cyan-600 h-14 rounded-t"></div><span class="text-[8px] font-mono">E4</span></div>
+              <div class="text-center space-y-1 opacity-40"><div class="w-5 bg-cyan-600 h-6 rounded-t"></div><span class="text-[8px] font-mono">E5</span></div>
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl space-y-2">
+            <div class="text-xs font-mono font-bold text-blue-400 uppercase">2. Tendência Mensal Exclusiva da Etapa</div>
+            <p class="text-xs text-slate-300">O gráfico de linha mensal recalcula a evolução dos dias gastos exclusivamente na etapa selecionada para Marítimo, Rodoviário e Aéreo.</p>
+            <div class="h-20 bg-slate-950/80 rounded-lg p-2 flex items-center justify-center border border-slate-800 text-xs font-mono text-blue-300">
+              📈 Curva Histórica de Desempenho Mês a Mês da Etapa
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl space-y-2">
+            <div class="text-xs font-mono font-bold text-purple-400 uppercase">3. Faixas de Tempo Adaptadas à Escala</div>
+            <p class="text-xs text-slate-300">As faixas mudam de dias totais para a escala da etapa (ex: ≤1d, 1-3d, 3-5d, >5d). Clicar na faixa filtra a tabela de processos.</p>
+            <div class="h-20 bg-slate-950/80 rounded-lg p-2 flex items-center justify-around border border-slate-800 text-[9px] font-mono">
+              <span class="px-2 py-1 bg-emerald-950 text-emerald-400 rounded">≤ 1.0d (Meta)</span>
+              <span class="px-2 py-1 bg-cyan-950 text-cyan-400 rounded">1.1 a 3.0d</span>
+              <span class="px-2 py-1 bg-amber-950 text-amber-400 rounded">3.1 a 5.0d</span>
+              <span class="px-2 py-1 bg-rose-950 text-rose-400 rounded">> 5.0d (Crítico)</span>
+            </div>
+          </div>
+
+          <div class="glass-card p-4 rounded-xl space-y-2">
+            <div class="text-xs font-mono font-bold text-amber-400 uppercase">4. Ranking de Performance por Fábrica</div>
+            <p class="text-xs text-slate-300">Permite à Lactalis comparar a média de dias de Teutônia, Sete Lagoas, Pará de Minas, Ijuí, Carambeí e Ravena naquela etapa.</p>
+            <div class="h-20 bg-slate-950/80 rounded-lg p-2 flex flex-col justify-around border border-slate-800 text-[9px] font-mono">
+              <div class="flex justify-between text-white"><span>Teutônia (RS)</span><span class="text-emerald-400 font-bold">1.8d (OK)</span></div>
+              <div class="flex justify-between text-white"><span>Sete Lagoas (MG)</span><span class="text-emerald-400 font-bold">2.1d (OK)</span></div>
+              <div class="flex justify-between text-white"><span>Pará de Minas (MG)</span><span class="text-amber-400 font-bold">3.2d (Alerta)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Interatividade Dinâmica em Tempo Real • Dashboard Lactalis</div>
+        <div>Página 06 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 7: NOVO SLIDE RELATÓRIO OPERACIONAL  -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-7">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-400">Relatório Operacional Aprimorado</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 07 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-3.5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-blue-950 text-blue-400 font-mono text-[10px] font-bold uppercase">
+            🚀 Tabela Operacional de Embarques
+          </div>
+          <h2 class="text-2xl font-black text-white mt-1">Colunas "Preço/kg" e "Despesas Operacionais" Integradas</h2>
+          <p class="text-xs text-slate-400">Visibilidade unitária e financeira processo a processo com auditoria direta</p>
+        </div>
+
+        <div class="glass-card rounded-xl overflow-hidden border border-slate-700">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-slate-900 text-slate-400 uppercase text-[9px] border-b border-slate-700">
+              <tr>
+                <th class="py-2 px-2.5">Filial / Processo / PO</th>
+                <th class="py-2 px-2">Planta & Destino</th>
+                <th class="py-2 px-1.5">Modal</th>
+                <th class="py-2 px-2">Produto & Volume</th>
+                <th class="py-2 px-2 text-emerald-400">Preço / kg</th>
+                <th class="py-2 px-2 text-amber-400">Despesas Operacionais</th>
+                <th class="py-2 px-1.5">OTD</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300 text-[11px]">
+              <tr>
+                <td class="py-2 px-2.5 font-bold text-blue-400">RGD • RGDE2502194<br><span class="text-[9px] text-slate-400 font-normal">PO-4500982-EB</span></td>
+                <td class="py-2 px-2">Teutônia (RS)<br><span class="text-[10px] text-cyan-300">Estados Unidos • Lactalis Deli</span></td>
+                <td class="py-2 px-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-800">Marítimo</span></td>
+                <td class="py-2 px-2">Manteiga com Sal 25kg<br><span class="text-[10px] text-purple-300">22.0 t ($125,000)</span></td>
+                <td class="py-2 px-2 font-bold text-emerald-300">$ 5.68/kg<br><span class="text-[9px] text-slate-400 font-normal">R$ 30.48/kg</span></td>
+                <td class="py-2 px-2 font-bold text-amber-300">R$ 18.450<br><span class="text-[9px] text-slate-400 font-normal">F.Int: R$ 12k • Taxas: R$ 4k</span></td>
+                <td class="py-2 px-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">No Prazo</span></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-2.5 font-bold text-amber-400">FZI • FZIE2504812<br><span class="text-[9px] text-slate-400 font-normal">PO-UY-2025-019</span></td>
+                <td class="py-2 px-2">Sete Lagoas (MG)<br><span class="text-[10px] text-cyan-300">Uruguai • Parmalat Uruguay</span></td>
+                <td class="py-2 px-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-950 text-amber-300 border border-amber-800">Rodoviário</span></td>
+                <td class="py-2 px-2">Leite Condensado 395g<br><span class="text-[10px] text-purple-300">24.5 t ($48,500)</span></td>
+                <td class="py-2 px-2 font-bold text-emerald-300">$ 1.98/kg<br><span class="text-[9px] text-slate-400 font-normal">R$ 10.62/kg</span></td>
+                <td class="py-2 px-2 font-bold text-amber-300">R$ 6.820<br><span class="text-[9px] text-slate-400 font-normal">F.Local: R$ 5.2k • Taxas: R$ 1.6k</span></td>
+                <td class="py-2 px-1.5"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-800">No Prazo</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 text-xs font-mono">
+          <div class="glass-card p-2.5 rounded-lg border border-blue-900">
+            <span class="text-slate-400 block text-[10px]">Países Individualizados:</span>
+            <span class="text-white font-bold">EUA, Uruguai, Rep. Dominicana, Chile, Paraguai, etc.</span>
+          </div>
+          <div class="glass-card p-2.5 rounded-lg border border-emerald-900">
+            <span class="text-slate-400 block text-[10px]">Preço Unitário / kg:</span>
+            <span class="text-emerald-300 font-bold">Cálculo FOB automático em USD e BRL</span>
+          </div>
+          <div class="glass-card p-2.5 rounded-lg border border-amber-900">
+            <span class="text-slate-400 block text-[10px]">Despesas FComex:</span>
+            <span class="text-amber-300 font-bold">Rateio de Fretes, THC, Taxas e Demurrage</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Visão Operacional & Comercial • Lactalis do Brasil</div>
+        <div>Página 07 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 8: ABAS 3 & 4 (DOCS & QUALIDADE)     -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Navegação • Abas 3 e 4</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 08 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">Governança Documental & Qualidade</h2>
+          <p class="text-xs text-slate-400">Controle rigoroso de documentos de transporte e análise de causas-raiz de ocorrências</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          
+          <!-- Aba Documentos -->
+          <div class="glass-card p-4 rounded-xl space-y-3 border-l-4 border-amber-500">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white font-mono">Aba 3: Status de Documentos & Aging</h3>
+              <span class="text-[10px] font-mono text-amber-300 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">BL • CRT • AWB</span>
+            </div>
+            
+            <ul class="space-y-1.5 text-xs text-slate-300">
+              <li class="flex items-start gap-1.5">
+                <span class="text-amber-400 font-bold">▸</span>
+                <span><strong>Cards por Faixa de Aging:</strong> 0-3d (normal), 4-7d (atenção), 8-15d (alerta) e +15d (crítico).</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-amber-400 font-bold">▸</span>
+                <span><strong>Distribuição por Tipo:</strong> Acompanhamento separado de BL (Marítimo), CRT (Rodo) e AWB (Aéreo).</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-amber-400 font-bold">▸</span>
+                <span><strong>Aging por Agente de Cargas:</strong> Ranking de velocidade na entrega de documentos por operador.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Aba Ocorrências -->
+          <div class="glass-card p-4 rounded-xl space-y-3 border-l-4 border-rose-500">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white font-mono">Aba 4: Qualidade & Ocorrências</h3>
+              <span class="text-[10px] font-mono text-rose-300 bg-rose-950 px-2 py-0.5 rounded border border-rose-800">Meta: ≤ 2.0%</span>
+            </div>
+            
+            <ul class="space-y-1.5 text-xs text-slate-300">
+              <li class="flex items-start gap-1.5">
+                <span class="text-rose-400 font-bold">▸</span>
+                <span><strong>Diagrama de Pareto (80/20):</strong> Identificação dos principais ofensores (contêiner reefer, SIF, navio).</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-rose-400 font-bold">▸</span>
+                <span><strong>Canais RFB por Planta:</strong> Proporção de Canal Verde, Laranja e Vermelho por fábrica exportadora.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-rose-400 font-bold">▸</span>
+                <span><strong>Curva Mensal de Qualidade:</strong> Monitoramento contínuo da taxa de desvios operacionais.</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+        <div class="glass-card p-3 rounded-lg bg-slate-900/80 border border-slate-800 text-xs font-mono text-slate-400 flex items-center justify-between">
+          <div>💡 <strong>Ação Proativa:</strong> Visualização de documentos em faixa crítica (+15 dias) para agir antes da atracação.</div>
+          <div class="text-emerald-400 font-bold">Taxa de Resolução: 98.2%</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Gestão de Riscos & Governança • Lactalis do Brasil</div>
+        <div>Página 08 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 9: RECURSOS EXECUTIVOS AVANÇADOS     -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-9">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Controles & Produtividade</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 09 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-white">Recursos Avançados para o Usuário</h2>
+          <p class="text-xs text-slate-400">Ferramentas projetadas para agilizar a rotina de análise da diretoria e dos analistas</p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          
+          <div class="glass-card p-3.5 rounded-xl space-y-2 border-t-2 border-blue-400">
+            <div class="text-[10px] font-mono font-bold text-blue-400 uppercase">📅 Janela Temporal</div>
+            <p class="text-[11px] text-slate-300">
+              Atalhos rápidos: <strong>7D, 30D, 90D, 180D, YTD</strong> e <strong>Customizado</strong> com seletor de calendário (De/Até).
+            </p>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl space-y-2 border-t-2 border-amber-400">
+            <div class="text-[10px] font-mono font-bold text-amber-400 uppercase">🚚 Seletor de Filiais</div>
+            <p class="text-[11px] text-slate-300">
+              Alternância rápida entre <strong>Todas (562)</strong>, <strong>FZI - Foz (322)</strong> e <strong>RGD - Rio Grande (240)</strong>.
+            </p>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl space-y-2 border-t-2 border-purple-400">
+            <div class="text-[10px] font-mono font-bold text-purple-400 uppercase">🏷️ Filtro Tipo Processo</div>
+            <p class="text-[11px] text-slate-300">
+              Seletor exclusivo para <strong>Apenas Embarques Reais (479)</strong> ou <strong>Apenas DLVs Ficta (83)</strong>.
+            </p>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl space-y-2 border-t-2 border-emerald-400">
+            <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase">📥 Exportação CSV</div>
+            <p class="text-[11px] text-slate-300">
+              Download em 1 clique com <strong>Preço/kg</strong>, <strong>Valor FOB</strong> e <strong>Despesas Operacionais</strong> detalhadas.
+            </p>
+          </div>
+
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl bg-gradient-to-r from-blue-950/40 to-indigo-950/40 border border-blue-800/60 space-y-1">
+          <h4 class="text-[10px] font-mono font-bold uppercase text-blue-300">🎯 Barra Dinâmica de Filtros Ativos (Chips)</h4>
+          <p class="text-xs text-slate-300">
+            Sempre que você filtra por qualquer dimensão (ex: <em>Modal: Marítimo</em>, <em>Planta: Teutônia</em>, <em>Tipo: Embarque Real</em>), uma tag com botão <code>[X]</code> é exibida no topo para facilitar a limpeza individual ou geral.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Experiência do Usuário & Usabilidade Executiva</div>
+        <div>Página 09 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 10: RELATÓRIO DE DATA QUALITY        -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-10">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">Auditoria & Data Quality</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 10 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-3.5">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-mono text-[10px] font-bold uppercase">
+            🛡️ Certificação de Qualidade dos Dados
+          </div>
+          <h2 class="text-2xl font-black text-white mt-1">Matriz de Data Quality & Completude dos Campos</h2>
+          <p class="text-xs text-slate-400">Auditoria automatizada nos 479 embarques reais e nas tabelas relacionais do BigQuery</p>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          <div class="glass-card p-3 rounded-xl border border-emerald-500/40 text-center">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Processos & LACE</div>
+            <div class="text-2xl font-black text-emerald-400">100.0%</div>
+            <div class="text-[9px] text-slate-400 font-mono">479 / 479 Válidos</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-emerald-500/40 text-center">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">País Destino & Cliente</div>
+            <div class="text-2xl font-black text-emerald-400">100.0%</div>
+            <div class="text-[9px] text-slate-400 font-mono">479 / 479 Enriquecidos</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-emerald-500/40 text-center">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Despesas FComex</div>
+            <div class="text-2xl font-black text-emerald-400">99.6%</div>
+            <div class="text-[9px] text-slate-400 font-mono">477 / 479 Vinculadas</div>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-emerald-500/40 text-center">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">DU-E Siscomex & NF</div>
+            <div class="text-2xl font-black text-emerald-400">95.6%</div>
+            <div class="text-[9px] text-slate-400 font-mono">458 / 479 com Chave/Data</div>
+          </div>
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl space-y-2 border border-slate-700">
+          <h4 class="text-xs font-mono font-bold text-white uppercase">Linhagem do Join Multi-Tabelas:</h4>
+          <div class="grid grid-cols-3 gap-2 text-[11px] font-mono text-slate-300">
+            <div class="p-2 bg-slate-950/80 rounded border border-slate-800">
+              <span class="text-blue-400 font-bold block">1. LACTALIS_FCOMEX_EXPO</span>
+              75 colunas originais de faturamento, produto, NF e datas.
+            </div>
+            <div class="p-2 bg-slate-950/80 rounded border border-slate-800">
+              <span class="text-cyan-400 font-bold block">2. fcomex_exportacao.dues</span>
+              Dados oficiais de DU-E, país de destino e importador real.
+            </div>
+            <div class="p-2 bg-slate-950/80 rounded border border-slate-800">
+              <span class="text-amber-400 font-bold block">3. fcomex_exportacao.despesas</span>
+              Lançamentos itemizados de fretes, taxas locais e demurrage.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Auditoria Automatizada BigQuery • Pibernat & Lactalis</div>
+        <div>Página 10 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 11: MATRIZ DE ORIGEM (BIGQUERY)      -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-11">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Governança de Dados</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 11 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-3.5">
+        <div>
+          <h2 class="text-2xl font-black text-white">Linhagem de Campos: FComex ➔ BigQuery</h2>
+          <p class="text-xs text-slate-400">Transparência total sobre a origem de cada informação e evento do sistema</p>
+        </div>
+
+        <div class="glass-card rounded-xl overflow-hidden border border-slate-700">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="bg-slate-900 text-slate-400 uppercase text-[9px] border-b border-slate-700">
+              <tr>
+                <th class="py-2 px-3">Coluna na View BigQuery</th>
+                <th class="py-2 px-3">Evento / Marco FComex</th>
+                <th class="py-2 px-3">Métrica Influenciada</th>
+                <th class="py-2 px-3">Impacto se Nulo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300 text-[11px]">
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">REALIZACAO_EX0050_RECEBIMENTO_NF</td>
+                <td class="py-1.5 px-3">EX0050 - Emissão NF</td>
+                <td class="py-1.5 px-3">Lead Time Início, Gráficos Mensais</td>
+                <td class="py-1.5 px-3 text-amber-400">Usa data de abertura</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">DATA_SOLICITACAO</td>
+                <td class="py-1.5 px-3">SLA Prometido de Entrega</td>
+                <td class="py-1.5 px-3 text-emerald-400 font-bold">Taxa de OTD (%)</td>
+                <td class="py-1.5 px-3 text-rose-400">Impede cálculo de OTD</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">PREVISAO_CHEGADA / ETA</td>
+                <td class="py-1.5 px-3">Chegada no Destino</td>
+                <td class="py-1.5 px-3">OTD Realizado, Lead Time Total</td>
+                <td class="py-1.5 px-3 text-amber-400">Fica como "Em Trânsito"</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">DEADLINE_DOCUMENTAL</td>
+                <td class="py-1.5 px-3">Cut-off Documental / VGM</td>
+                <td class="py-1.5 px-3 text-cyan-400 font-bold">Cumprimento DDL (%)</td>
+                <td class="py-1.5 px-3 text-slate-400">Classificado como N/A</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">VALOR_USD / VMLE</td>
+                <td class="py-1.5 px-3">Faturamento FOB Exportação</td>
+                <td class="py-1.5 px-3 text-emerald-400 font-bold">FOB Total & Preço/kg</td>
+                <td class="py-1.5 px-3 text-slate-400">Usa valor da DU-E</td>
+              </tr>
+              <tr>
+                <td class="py-1.5 px-3 font-bold text-blue-400">despesas.valor_real</td>
+                <td class="py-1.5 px-3">Lançamentos de Custos</td>
+                <td class="py-1.5 px-3 text-amber-400 font-bold">Despesas Operacionais</td>
+                <td class="py-1.5 px-3 text-slate-400">Exibe R$ 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-[10px] text-slate-400 font-mono">
+          ✓ Auditoria completa disponível na aba técnica <strong class="text-purple-300">"Auditoria View BigQuery"</strong> (Modo Operação).
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Auditoria & Linhagem de Dados • Governança Lactalis</div>
+        <div>Página 11 de 12</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 12: CONCLUSÃO & PRÓXIMOS PASSOS      -->
+    <!-- ========================================== -->
+    <section class="slide" id="slide-12">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-black text-sm">L</div>
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-400">Lactalis do Brasil</span>
+        </div>
+        <span class="text-[10px] font-mono text-slate-500">Página 12 de 12</span>
+      </div>
+
+      <div class="my-auto space-y-4 max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+          🏆 Conclusão Estratégica
+        </div>
+        <h2 class="text-3xl font-black text-white leading-tight">
+          Um Centro de Controle Logístico & Financeiro de Padrão Global
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Com o Dashboard Lactalis, a diretoria e as equipes operacionais contam com uma fonte única e confiável da verdade, integrando SLAs operacionais, rastreamento físico, faturamento FOB e controle fino de despesas.
+        </p>
+
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-blue-500 space-y-1">
+            <div class="text-[11px] font-mono text-blue-400 font-bold">1. Transparência Mútua</div>
+            <p class="text-xs text-slate-300">Alinhamento diário entre Lactalis e Pibernat com as mesmas métricas, metas de SLA e custos.</p>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-cyan-500 space-y-1">
+            <div class="text-[11px] font-mono text-cyan-400 font-bold">2. Ação Antecipada</div>
+            <p class="text-xs text-slate-300">Identificação de documentos em aging, estadias ou cargas críticas antes de gerar custos extras.</p>
+          </div>
+
+          <div class="glass-card p-3.5 rounded-xl border-l-4 border-emerald-500 space-y-1">
+            <div class="text-[11px] font-mono text-emerald-400 font-bold">3. Excelência em OTD</div>
+            <p class="text-xs text-slate-300">Foco permanente no cumprimento do prazo prometido ao cliente final no exterior.</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-gradient-to-r from-blue-900/40 via-indigo-900/40 to-slate-900 border border-blue-700/60 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-mono text-slate-400">Link de Acesso Direto ao Painel:</div>
+            <a href="https://lactalis-kpi-dashboard-1083642144808.southamerica-east1.run.app" target="_blank" class="text-xs font-mono font-bold text-cyan-400 hover:underline">
+              https://lactalis-kpi-dashboard-1083642144808.southamerica-east1.run.app
+            </a>
+          </div>
+          <span class="text-xs font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2.5 py-1 rounded border border-emerald-800">
+            🟢 Produção Cloud Run Ativa
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+        <div>Lactalis do Brasil & Pibernat Logística • 2026</div>
+        <div>Página 12 de 12</div>
+      </div>
+    </section>
+
+  </div>
+
+</body>
+</html>
