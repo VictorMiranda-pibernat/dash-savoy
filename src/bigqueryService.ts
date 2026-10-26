@@ -20,9 +20,11 @@ export interface BigQueryConfig {
 }
 
 function getBigQueryClient(config: BigQueryConfig): BigQuery {
-  let executionProject = (process.env.BQ_EXEC_PROJECT || config.projectId || process.env.GOOGLE_CLOUD_PROJECT || "warehouse-pibernat").trim();
+  // O job deve executar no projeto da aplicação (qualidade-poc) para ter permissão de bigquery.jobs.create,
+  // enquanto lê os dados de warehouse-pibernat.Clientes_impo.PMI_FCOMEX_IMPO
+  let executionProject = (process.env.GOOGLE_CLOUD_PROJECT || process.env.BQ_EXEC_PROJECT || "qualidade-poc").trim();
   if (executionProject.includes(" ")) {
-    executionProject = "warehouse-pibernat";
+    executionProject = "qualidade-poc";
   }
   const options: any = {
     projectId: executionProject,
