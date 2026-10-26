@@ -94,21 +94,53 @@ export const ChartGradients = () => (
       <stop offset="100%" stopColor="#34d399" stopOpacity={1} />
     </linearGradient>
 
-    {/* Canais RFB */}
+    {/* Canais RFB: Verde = verde, Laranja = laranja, Vermelho = vermelho, Cinza = cinza, Neutro = cinza */}
     <linearGradient id="gradCanalVerde" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stopColor="#34d399" />
       <stop offset="100%" stopColor="#059669" />
     </linearGradient>
+    <linearGradient id="gradCanalLaranja" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stopColor="#fb923c" />
+      <stop offset="100%" stopColor="#ea580c" />
+    </linearGradient>
     <linearGradient id="gradCanalAmarelo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stopColor="#fbbf24" />
-      <stop offset="100%" stopColor="#d97706" />
+      <stop offset="0%" stopColor="#fb923c" />
+      <stop offset="100%" stopColor="#ea580c" />
     </linearGradient>
     <linearGradient id="gradCanalVermelho" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stopColor="#f87171" />
       <stop offset="100%" stopColor="#dc2626" />
     </linearGradient>
+    <linearGradient id="gradCanalCinza" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stopColor="#94a3b8" />
+      <stop offset="100%" stopColor="#64748b" />
+    </linearGradient>
+    <linearGradient id="gradCanalNeutro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stopColor="#64748b" />
+      <stop offset="100%" stopColor="#334155" />
+    </linearGradient>
   </defs>
 );
+
+// Obter cor sólida exata por nome de canal
+export function getCanalColor(canal: string): string {
+  const c = (canal || "").toUpperCase();
+  if (c.includes("VERDE")) return "#10b981"; // Verde
+  if (c.includes("AMARELO") || c.includes("LARANJA")) return "#f97316"; // Laranja
+  if (c.includes("VERMELHO")) return "#ef4444"; // Vermelho
+  if (c.includes("CINZA")) return "#64748b"; // Cinza
+  return "#475569"; // Cinza neutro
+}
+
+// Obter gradiente exato por nome de canal
+export function getCanalGradientId(canal: string): string {
+  const c = (canal || "").toUpperCase();
+  if (c.includes("VERDE")) return "url(#gradCanalVerde)";
+  if (c.includes("AMARELO") || c.includes("LARANJA")) return "url(#gradCanalLaranja)";
+  if (c.includes("VERMELHO")) return "url(#gradCanalVermelho)";
+  if (c.includes("CINZA")) return "url(#gradCanalCinza)";
+  return "url(#gradCanalNeutro)";
+}
 
 // Formatador inteligente de nomes de Portos e Fronteiras para eixos de gráficos
 export function formatPortoChartLabel(name: string): string {

@@ -40,18 +40,20 @@ export function ProcessDetailModal({
   };
 
   const getCanalBadge = (canal: string) => {
-    switch (canal) {
-      case "VERDE":
-        return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-      case "AMARELO":
-        return "bg-amber-500/20 text-amber-300 border-amber-500/40";
-      case "VERMELHO":
-        return "bg-rose-500/20 text-rose-300 border-rose-500/40";
-      case "CINZA":
-        return "bg-slate-500/20 text-slate-300 border-slate-500/40";
-      default:
-        return "bg-sky-500/20 text-sky-300 border-sky-500/40";
+    const c = (canal || "").toUpperCase();
+    if (c.includes("VERDE")) {
+      return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
     }
+    if (c.includes("AMARELO") || c.includes("LARANJA")) {
+      return "bg-orange-500/20 text-orange-300 border-orange-500/40";
+    }
+    if (c.includes("VERMELHO")) {
+      return "bg-rose-500/20 text-rose-300 border-rose-500/40";
+    }
+    if (c.includes("CINZA")) {
+      return "bg-slate-700/50 text-slate-300 border-slate-600/40";
+    }
+    return "bg-slate-800/80 text-slate-400 border-slate-700/40";
   };
 
   const getModalIcon = (via: string) => {

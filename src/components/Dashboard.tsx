@@ -74,7 +74,9 @@ import {
   CustomRankingTooltip, 
   ChartGradients, 
   formatPortoChartLabel, 
-  formatProdutoChartLabel 
+  formatProdutoChartLabel,
+  getCanalColor,
+  getCanalGradientId
 } from "./ChartComponents";
 import { useTheme } from "../App";
 import { formatDatePtBr, formatNumberBr } from "../utils";
@@ -952,9 +954,16 @@ export function Dashboard({
                     className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500"
                   >
                     <option value="TODOS">Todos os Canais</option>
-                    {filterOptionsLists.canais.map(c => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
+                    {filterOptionsLists.canais.map(c => {
+                      const displayLabel = c === "VERDE" ? "🟢 Verde (RFB)" :
+                        c === "AMARELO" || c === "LARANJA" ? "🟠 Laranja (RFB)" :
+                        c === "VERMELHO" ? "🔴 Vermelho (RFB)" :
+                        c === "CINZA" ? "⚪ Cinza (RFB)" :
+                        "⚪ Não Parametrizado";
+                      return (
+                        <option key={c} value={c}>{displayLabel}</option>
+                      );
+                    })}
                   </select>
                 </div>
 
@@ -1157,7 +1166,7 @@ export function Dashboard({
                         <ShieldCheck className="w-4 h-4 text-emerald-400" />
                         <span>Parametrização Receita Federal (RFB)</span>
                       </h3>
-                      <p className="text-[11px] text-slate-400">Distribuição entre canais Verde, Amarelo e Vermelho</p>
+                      <p className="text-[11px] text-slate-400">Distribuição entre canais Verde, Laranja, Vermelho e Cinza</p>
                     </div>
 
                     <div className="h-56 w-full relative flex items-center justify-center">
@@ -1172,12 +1181,17 @@ export function Dashboard({
                             cy="50%"
                             innerRadius={58}
                             outerRadius={84}
-                            paddingAngle={4}
+                            paddingAngle={3}
                             cornerRadius={6}
                           >
-                            <Cell key="cell-0" fill="url(#gradCanalVerde)" stroke="#0f172a" strokeWidth={2} />
-                            <Cell key="cell-1" fill="url(#gradCanalAmarelo)" stroke="#0f172a" strokeWidth={2} />
-                            <Cell key="cell-2" fill="url(#gradCanalVermelho)" stroke="#0f172a" strokeWidth={2} />
+                            {currentAnalytics.distribuicaoCanais.map((entry, index) => (
+                              <Cell 
+                                key={`cell-ov-canal-${index}`} 
+                                fill={getCanalGradientId(entry.canal)} 
+                                stroke="#0f172a" 
+                                strokeWidth={2} 
+                              />
+                            ))}
                           </Pie>
                           <Tooltip content={<CustomGlassTooltip />} />
                         </PieChart>
@@ -1191,28 +1205,21 @@ export function Dashboard({
                     </div>
 
                     <div className="space-y-2 pt-2 border-t border-slate-800 text-xs">
-                      {currentAnalytics.distribuicaoCanais.slice(0, 3).map((c, i) => {
-                        const isVerde = c.canal.includes("VERDE");
-                        const isVermelho = c.canal.includes("VERMELHO");
-                        const badgeColor = isVerde ? "text-emerald-400 bg-emerald-950/60 border-emerald-800/60" : isVermelho ? "text-rose-400 bg-rose-950/60 border-rose-800/60" : "text-amber-400 bg-amber-950/60 border-amber-800/60";
-                        const barColor = isVerde ? "bg-emerald-500" : isVermelho ? "bg-rose-500" : "bg-amber-500";
+                      {currentAnalytics.distribuicaoCanais.filter(c => c.quantidade > 0).map((c, i) => {
+                        const corSolida = getCanalColor(c.canal);
                         return (
                           <div key={i} className="space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
                               <span className="flex items-center gap-1.5 font-bold text-slate-200">
-                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${badgeColor}`}>
-                                  {c.canal.split("(")[0].trim()}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-normal">
-                                  {isVerde ? "Automático" : isVermelho ? "Física e Doc." : "Documental"}
-                                </span>
+                                <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: corSolida }} />
+                                <span>{c.canal.split("(")[0].trim()}</span>
                               </span>
                               <span className="font-mono text-slate-200 font-bold">
                                 {formatNumberBr(c.quantidade)} <span className="text-slate-400 font-normal">({c.percentual}%)</span>
                               </span>
                             </div>
                             <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
-                              <div className={`h-full rounded-full ${barColor}`} style={{ width: `${c.percentual}%` }} />
+                              <div className="h-full rounded-full transition-all" style={{ width: `${c.percentual}%`, backgroundColor: corSolida }} />
                             </div>
                           </div>
                         );
@@ -1817,11 +1824,11 @@ export function Dashboard({
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-800/60 space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase text-amber-400">Canal Amarelo (RFB)</span>
+                  <div className="p-4 rounded-2xl bg-orange-950/40 border border-orange-800/60 space-y-2">
+                    <span className="text-xs font-mono font-bold uppercase text-orange-400">Canal Laranja (RFB)</span>
                     <div className="text-3xl font-black font-mono text-white">{currentAnalytics.kpis.totalCanalAmarelo}</div>
                     <p className="text-xs text-slate-300">Conferência documental de faturas, packing list e certificados</p>
-                    <div className="pt-2 border-t border-amber-900/60 text-[10px] font-mono text-amber-400">
+                    <div className="pt-2 border-t border-orange-900/60 text-[10px] font-mono text-orange-400">
                       Tempo médio: ~3 a 5 dias
                     </div>
                   </div>
@@ -1835,12 +1842,14 @@ export function Dashboard({
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-800/60 space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase text-indigo-400">Nova DUIMP (Portal Único)</span>
-                    <div className="text-3xl font-black font-mono text-white">{currentAnalytics.kpis.totalDuimp}</div>
-                    <p className="text-xs text-slate-300">Declaração Única de Importação no novo fluxo integrado Siscomex</p>
-                    <div className="pt-2 border-t border-indigo-900/60 text-[10px] font-mono text-indigo-400">
-                      Adoção: {currentAnalytics.kpis.taxaAdocaoDuimpPercent}% da operação
+                  <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-700/60 space-y-2">
+                    <span className="text-xs font-mono font-bold uppercase text-slate-400">Cinza / Não Parametrizado</span>
+                    <div className="text-3xl font-black font-mono text-white">
+                      {currentAnalytics.distribuicaoCanais.find(c => c.canal.includes("Cinza"))?.quantidade || 0}
+                    </div>
+                    <p className="text-xs text-slate-300">Processos em trânsito internacional aguardando registro de DI</p>
+                    <div className="pt-2 border-t border-slate-800 text-[10px] font-mono text-slate-400">
+                      Aguardando parametrização aduaneira
                     </div>
                   </div>
                 </div>
@@ -1855,7 +1864,7 @@ export function Dashboard({
                         <ShieldCheck className="w-4 h-4 text-emerald-400" />
                         <span>Distribuição Percentual de Canais da Receita Federal</span>
                       </h3>
-                      <p className="text-xs text-slate-400">Proporção de processos por canal de conferência aduaneira</p>
+                      <p className="text-xs text-slate-400">Distribuição entre canais Verde, Laranja, Vermelho e Cinza</p>
                     </div>
 
                     <div className="h-64 w-full relative flex items-center justify-center my-2">
@@ -1870,12 +1879,17 @@ export function Dashboard({
                             cy="50%"
                             innerRadius={65}
                             outerRadius={95}
-                            paddingAngle={4}
+                            paddingAngle={3}
                             cornerRadius={6}
                           >
-                            <Cell key="cell-canal-0" fill="url(#gradCanalVerde)" stroke="#0f172a" strokeWidth={2} />
-                            <Cell key="cell-canal-1" fill="url(#gradCanalAmarelo)" stroke="#0f172a" strokeWidth={2} />
-                            <Cell key="cell-canal-2" fill="url(#gradCanalVermelho)" stroke="#0f172a" strokeWidth={2} />
+                            {currentAnalytics.distribuicaoCanais.map((entry, index) => (
+                              <Cell 
+                                key={`cell-canal-${index}`} 
+                                fill={getCanalGradientId(entry.canal)} 
+                                stroke="#0f172a" 
+                                strokeWidth={2} 
+                              />
+                            ))}
                           </Pie>
                           <Tooltip content={<CustomGlassTooltip />} />
                         </PieChart>
@@ -1889,17 +1903,20 @@ export function Dashboard({
                     </div>
 
                     <div className="space-y-2 pt-2 border-t border-slate-800 text-xs">
-                      {currentAnalytics.distribuicaoCanais.map((c, i) => (
-                        <div key={i} className="flex items-center justify-between text-xs">
-                          <span className="flex items-center gap-2 text-slate-300">
-                            <span className="w-2.5 h-2.5 rounded-full" style={{ background: c.color }} />
-                            <span>{c.canal}</span>
-                          </span>
-                          <span className="font-mono text-slate-200">
-                            <strong>{c.quantidade}</strong> ({c.percentual}%)
-                          </span>
-                        </div>
-                      ))}
+                      {currentAnalytics.distribuicaoCanais.filter(c => c.quantidade > 0).map((c, i) => {
+                        const corSolida = getCanalColor(c.canal);
+                        return (
+                          <div key={i} className="flex items-center justify-between text-xs">
+                            <span className="flex items-center gap-2 text-slate-300">
+                              <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: corSolida }} />
+                              <span>{c.canal}</span>
+                            </span>
+                            <span className="font-mono text-slate-200">
+                              <strong>{formatNumberBr(c.quantidade)}</strong> ({c.percentual}%)
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1925,8 +1942,8 @@ export function Dashboard({
                       </div>
 
                       <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between font-bold text-amber-400">
-                          <span>Canal Amarelo (Conferência Documental)</span>
+                        <div className="flex items-center justify-between font-bold text-orange-400">
+                          <span>Canal Laranja (Conferência Documental)</span>
                           <span className="font-mono">3 a 7 dias</span>
                         </div>
                         <p className="text-[11px] text-slate-300 leading-relaxed">
@@ -1941,6 +1958,16 @@ export function Dashboard({
                         </div>
                         <p className="text-[11px] text-slate-300 leading-relaxed">
                           Além da conferência documental, é realizada a desova e vistoria física da carga no recinto aduaneiro para conferência de quantidade, peso e integridade das embalagens.
+                        </p>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
+                        <div className="flex items-center justify-between font-bold text-slate-400">
+                          <span>Canal Cinza (Procedimento Especial RFB)</span>
+                          <span className="font-mono">Sob Instrução</span>
+                        </div>
+                        <p className="text-[11px] text-slate-300 leading-relaxed">
+                          Exame documental, verificação física da mercadoria e instauração de procedimento de valoração aduaneira ou controle de fraude fiscal.
                         </p>
                       </div>
 
@@ -2092,11 +2119,12 @@ export function Dashboard({
                             <td className="py-3 px-3.5">
                               <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
                                 p.canalRfb === 'VERDE' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' :
-                                p.canalRfb === 'AMARELO' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
+                                p.canalRfb === 'AMARELO' || p.canalRfb === 'LARANJA' ? 'bg-orange-500/20 text-orange-300 border-orange-500/40' :
                                 p.canalRfb === 'VERMELHO' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
-                                'bg-slate-800 text-slate-400 border-slate-700'
+                                p.canalRfb === 'CINZA' ? 'bg-slate-700/50 text-slate-300 border-slate-600' :
+                                'bg-slate-800/80 text-slate-400 border-slate-700'
                               }`}>
-                                {p.canalRfb}
+                                {p.canalRfb === 'AMARELO' ? 'LARANJA' : p.canalRfb}
                               </span>
                             </td>
                             <td className="py-3 px-3.5 font-mono text-[11px] text-slate-300">

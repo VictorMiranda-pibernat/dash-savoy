@@ -288,13 +288,13 @@ export function computeDashboardDataFromProcesses(processos: PmiProcessItem[]): 
     };
   });
 
-  // Distribuição de Canais
+  // Distribuição de Canais com cores semânticas estritas (Verde, Laranja, Vermelho, Cinza)
   const distribuicaoCanais: CanalDistribution[] = [
     { canal: "Verde (Desembaraço Automático)", quantidade: cVerde, percentual: Number(((cVerde / total) * 100).toFixed(1)), color: "#10b981" },
-    { canal: "Amarelo (Conferência Documental)", quantidade: cAmarelo, percentual: Number(((cAmarelo / total) * 100).toFixed(1)), color: "#f59e0b" },
+    { canal: "Laranja (Conferência Documental)", quantidade: cAmarelo, percentual: Number(((cAmarelo / total) * 100).toFixed(1)), color: "#f97316" },
     { canal: "Vermelho (Conferência Física + Documental)", quantidade: cVermelho, percentual: Number(((cVermelho / total) * 100).toFixed(1)), color: "#ef4444" },
-    { canal: "Cinza (Procedimento Especial RFB)", quantidade: cCinza, percentual: Number(((cCinza / total) * 100).toFixed(1)), color: "#64748b" },
-    ...(cOutros > 0 ? [{ canal: "Em Processamento / Não Parametrizado", quantidade: cOutros, percentual: Number(((cOutros / total) * 100).toFixed(1)), color: "#0ea5e9" }] : [])
+    ...(cCinza > 0 ? [{ canal: "Cinza (Procedimento Especial RFB)", quantidade: cCinza, percentual: Number(((cCinza / total) * 100).toFixed(1)), color: "#64748b" }] : []),
+    ...(cOutros > 0 ? [{ canal: "Cinza / Em Trânsito (Não Parametrizado)", quantidade: cOutros, percentual: Number(((cOutros / total) * 100).toFixed(1)), color: "#64748b" }] : [])
   ];
 
   // Distribuição de Portos (Top 12)
