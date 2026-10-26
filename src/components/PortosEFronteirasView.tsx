@@ -23,10 +23,12 @@ import {
   PieChart, 
   Pie, 
   Legend,
-  CartesianGrid 
+  CartesianGrid,
+  LabelList 
 } from "recharts";
 import type { PortoDistribution, PmiProcessItem } from "../types";
 import { formatNumberBr } from "../utils";
+import { ChartGradients, formatPortoChartLabel } from "./ChartComponents";
 
 interface PortosEFronteirasViewProps {
   distribuicaoPortos: PortoDistribution[];
@@ -61,7 +63,7 @@ export function PortosEFronteirasView({
 
   // Dados para o Gráfico de Barras (Top 8 simplificados)
   const chartBarData = distribuicaoPortos.slice(0, 8).map((p, idx) => ({
-    name: p.porto.replace("IRF - ", "").replace("ALF - ", "").replace("PORTO DE ", "PTO "),
+    name: formatPortoChartLabel(p.porto),
     nomeCompleto: p.porto,
     processos: p.quantidade,
     percentual: p.percentual,
@@ -218,16 +220,17 @@ export function PortosEFronteirasView({
               <BarChart
                 data={chartBarData}
                 layout="vertical"
-                margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
+                margin={{ top: 10, right: 45, left: 15, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
-                <XAxis type="number" stroke="#64748b" tick={{ fontSize: 11 }} />
+                <ChartGradients />
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
+                <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 11 }} />
                 <YAxis 
                   dataKey="name" 
                   type="category" 
                   stroke="#94a3b8" 
                   tick={{ fontSize: 11, fontWeight: 'bold' }} 
-                  width={110} 
+                  width={140} 
                 />
                 <Tooltip
                   cursor={{ fill: "rgba(59, 130, 246, 0.1)" }}
@@ -235,10 +238,10 @@ export function PortosEFronteirasView({
                     if (active && payload && payload.length) {
                       const data = payload[0].payload;
                       return (
-                        <div className="p-3 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl text-xs space-y-1 font-sans">
+                        <div className="p-3 bg-slate-900/95 border border-slate-700 rounded-xl shadow-2xl text-xs space-y-1 font-sans">
                           <strong className="text-white block font-bold">{data.nomeCompleto}</strong>
-                          <div className="text-cyan-400 font-mono font-bold">
-                            {data.processos} processos
+                          <div className="text-cyan-400 font-mono font-bold text-sm">
+                            {formatNumberBr(data.processos)} processos
                           </div>
                           <div className="text-slate-400 text-[11px]">
                             Representa <strong>{data.percentual}%</strong> de toda a importação PMI
@@ -249,10 +252,11 @@ export function PortosEFronteirasView({
                     return null;
                   }}
                 />
-                <Bar dataKey="processos" radius={[0, 8, 8, 0]}>
+                <Bar dataKey="processos" fill="url(#gradPortos)" radius={[0, 8, 8, 0]}>
                   {chartBarData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
+                  <LabelList dataKey="processos" position="right" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -278,9 +282,10 @@ export function PortosEFronteirasView({
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={55}
-                  outerRadius={80}
+                  innerRadius={58}
+                  outerRadius={84}
                   paddingAngle={4}
+                  cornerRadius={6}
                 >
                   {chartModalData.map((entry, index) => (
                     <Cell key={`cell-modal-${index}`} fill={entry.color} stroke="#0f172a" strokeWidth={2} />
@@ -292,9 +297,9 @@ export function PortosEFronteirasView({
                       const data = payload[0];
                       const pct = ((Number(data.value) / totalGeral) * 100).toFixed(1);
                       return (
-                        <div className="p-2.5 bg-slate-900 border border-slate-700 rounded-xl shadow-xl text-xs space-y-0.5">
+                        <div className="p-3 bg-slate-900/95 border border-slate-700 rounded-xl shadow-xl text-xs space-y-1">
                           <span className="font-bold text-white block">{data.name}</span>
-                          <span className="font-mono text-cyan-300 font-bold">{data.value} processos ({pct}%)</span>
+                          <span className="font-mono text-cyan-300 font-bold">{formatNumberBr(Number(data.value))} processos ({pct}%)</span>
                         </div>
                       );
                     }

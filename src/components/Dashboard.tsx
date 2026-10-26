@@ -57,7 +57,8 @@ import {
   CartesianGrid, 
   AreaChart, 
   Area,
-  ComposedChart 
+  ComposedChart,
+  LabelList
 } from "recharts";
 import { generateMockPmiData } from "../mockPmiData";
 import type { PmiProcessItem, PmiDashboardData, PmiFilterOptions, ModalType } from "../types";
@@ -68,6 +69,13 @@ import { AdminMetricsDictionaryPage } from "./AdminMetricsDictionaryPage";
 import { OperationalGuidePage } from "./OperationalGuidePage";
 import { FollowOperacionalView } from "./FollowOperacionalView";
 import { PortosEFronteirasView } from "./PortosEFronteirasView";
+import { 
+  CustomGlassTooltip, 
+  CustomRankingTooltip, 
+  ChartGradients, 
+  formatPortoChartLabel, 
+  formatProdutoChartLabel 
+} from "./ChartComponents";
 import { useTheme } from "../App";
 import { formatDatePtBr, formatNumberBr } from "../utils";
 import { computeDashboardDataFromProcesses } from "../analyticsUtils";
@@ -227,6 +235,7 @@ export function Dashboard({
 
   const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario">("visao-geral");
   const [selectedProcess, setSelectedProcess] = useState<PmiProcessItem | null>(null);
+  const [volumetriaChartType, setVolumetriaChartType] = useState<"bar" | "area">("bar");
 
   // Estados de dados da API BigQuery
   const [dashboardData, setDashboardData] = useState<PmiDashboardData | null>(null);
@@ -396,6 +405,23 @@ export function Dashboard({
   const currentAnalytics = useMemo(() => {
     return computeDashboardDataFromProcesses(filteredProcessos);
   }, [filteredProcessos]);
+
+  // Listas formatadas de Portos e Produtos para eixos sem truncamento
+  const topPortosFormatted = useMemo(() => {
+    return currentAnalytics.distribuicaoPortos.slice(0, 8).map(p => ({
+      ...p,
+      nomeFormatado: formatPortoChartLabel(p.porto),
+      nomeCompleto: p.porto
+    }));
+  }, [currentAnalytics.distribuicaoPortos]);
+
+  const topProdutosFormatted = useMemo(() => {
+    return currentAnalytics.distribuicaoProdutos.slice(0, 8).map(p => ({
+      ...p,
+      nomeFormatado: formatProdutoChartLabel(p.produto),
+      nomeCompleto: p.produto
+    }));
+  }, [currentAnalytics.distribuicaoProdutos]);
 
   // Métricas detalhadas de Modais e Volumes Averbados
   const metricasAverbacao = useMemo(() => {
@@ -1051,33 +1077,75 @@ export function Dashboard({
                   
                   {/* Gráfico 1: Volumetria Mensal por Via */}
                   <div className="lg:col-span-2 p-5 rounded-2xl border shadow-xl flex flex-col justify-between" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
-                    <div className="flex items-center justify-between pb-3 mb-2 border-b" style={{borderColor:'var(--border-base)'}}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-2 border-b gap-2" style={{borderColor:'var(--border-base)'}}>
                       <div>
                         <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                          <BarChart3 className="w-4 h-4 text-blue-400" />
+                          <BarChart3 className="w-4 h-4 text-cyan-400" />
                           <span>Volumetria Mensal de Processos por Via de Transporte</span>
                         </h3>
                         <p className="text-[11px] text-slate-400">Distribuição mensal entre modais Rodoviário, Marítimo e Aéreo</p>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded border border-slate-800">
-                        Total: {currentAnalytics.kpis.totalProcessos} processos
-                      </span>
+                      
+                      <div className="flex items-center gap-2">
+                        {/* Seletor de Tipo de Gráfico: Barras vs Curva de Área */}
+                        <div className="flex items-center bg-slate-900/90 p-0.5 rounded-lg border border-slate-800 text-[10px] font-mono">
+                          <button
+                            type="button"
+                            onClick={() => setVolumetriaChartType("bar")}
+                            className={`px-2.5 py-1 rounded-md transition-all font-semibold ${
+                              volumetriaChartType === "bar" 
+                                ? "bg-blue-600 text-white shadow-sm" 
+                                : "text-slate-400 hover:text-slate-200"
+                            }`}
+                          >
+                            Barras
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setVolumetriaChartType("area")}
+                            className={`px-2.5 py-1 rounded-md transition-all font-semibold ${
+                              volumetriaChartType === "area" 
+                                ? "bg-blue-600 text-white shadow-sm" 
+                                : "text-slate-400 hover:text-slate-200"
+                            }`}
+                          >
+                            Área
+                          </button>
+                        </div>
+
+                        <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                          Total: {formatNumberBr(currentAnalytics.kpis.totalProcessos)} proc.
+                        </span>
+                      </div>
                     </div>
 
                     <div className="h-72 w-full pt-2">
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={currentAnalytics.volumetriaPorMes} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                          <XAxis dataKey="mes" stroke="#64748b" tick={{ fontSize: 11 }} />
-                          <YAxis stroke="#64748b" tick={{ fontSize: 11 }} />
-                          <Tooltip 
-                            contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "12px", color: "#fff" }}
-                          />
-                          <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                          <Bar dataKey="rodoviario" name="Rodoviário" fill="#f59e0b" stackId="a" radius={[0, 0, 0, 0]} />
-                          <Bar dataKey="maritimo" name="Marítimo" fill="#06b6d4" stackId="a" radius={[0, 0, 0, 0]} />
-                          <Bar dataKey="aereo" name="Aéreo" fill="#6366f1" stackId="a" radius={[4, 4, 0, 0]} />
-                        </BarChart>
+                        {volumetriaChartType === "bar" ? (
+                          <BarChart data={currentAnalytics.volumetriaPorMes} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
+                            <ChartGradients />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.35} />
+                            <XAxis dataKey="mes" stroke="#94a3b8" tick={{ fontSize: 11, fontWeight: 500 }} />
+                            <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                            <Tooltip content={<CustomGlassTooltip />} />
+                            <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                            <Bar dataKey="rodoviario" name="Rodoviário" fill="url(#gradRodoviario)" stackId="a" radius={[0, 0, 0, 0]} />
+                            <Bar dataKey="maritimo" name="Marítimo" fill="url(#gradMaritimo)" stackId="a" radius={[0, 0, 0, 0]} />
+                            <Bar dataKey="aereo" name="Aéreo" fill="url(#gradAereo)" stackId="a" radius={[6, 6, 0, 0]} />
+                          </BarChart>
+                        ) : (
+                          <AreaChart data={currentAnalytics.volumetriaPorMes} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
+                            <ChartGradients />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.35} />
+                            <XAxis dataKey="mes" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                            <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                            <Tooltip content={<CustomGlassTooltip />} />
+                            <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
+                            <Area type="monotone" dataKey="rodoviario" name="Rodoviário" stroke="#f59e0b" strokeWidth={2} fillOpacity={0.25} fill="url(#gradRodoviario)" />
+                            <Area type="monotone" dataKey="maritimo" name="Marítimo" stroke="#06b6d4" strokeWidth={2} fillOpacity={0.25} fill="url(#gradMaritimo)" />
+                            <Area type="monotone" dataKey="aereo" name="Aéreo" stroke="#818cf8" strokeWidth={2} fillOpacity={0.25} fill="url(#gradAereo)" />
+                          </AreaChart>
+                        )}
                       </ResponsiveContainer>
                     </div>
                   </div>
@@ -1095,45 +1163,60 @@ export function Dashboard({
                     <div className="h-56 w-full relative flex items-center justify-center">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
+                          <ChartGradients />
                           <Pie
                             data={currentAnalytics.distribuicaoCanais}
                             dataKey="quantidade"
                             nameKey="canal"
                             cx="50%"
                             cy="50%"
-                            innerRadius={55}
-                            outerRadius={80}
-                            paddingAngle={3}
+                            innerRadius={58}
+                            outerRadius={84}
+                            paddingAngle={4}
+                            cornerRadius={6}
                           >
-                            {currentAnalytics.distribuicaoCanais.map((entry, index) => (
-                              <Cell key={`cell-${index}`} fill={entry.color} />
-                            ))}
+                            <Cell key="cell-0" fill="url(#gradCanalVerde)" stroke="#0f172a" strokeWidth={2} />
+                            <Cell key="cell-1" fill="url(#gradCanalAmarelo)" stroke="#0f172a" strokeWidth={2} />
+                            <Cell key="cell-2" fill="url(#gradCanalVermelho)" stroke="#0f172a" strokeWidth={2} />
                           </Pie>
-                          <Tooltip 
-                            contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "12px", color: "#fff" }}
-                          />
+                          <Tooltip content={<CustomGlassTooltip />} />
                         </PieChart>
                       </ResponsiveContainer>
-                      <div className="absolute inset-0 m-auto flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-xl font-black text-emerald-400 font-mono">
+                      <div className="absolute inset-0 m-auto flex flex-col items-center justify-center pointer-events-none text-center">
+                        <span className="text-2xl font-black text-emerald-400 font-mono tracking-tight drop-shadow-sm">
                           {currentAnalytics.kpis.taxaCanalVerdePercent}%
                         </span>
-                        <span className="text-[10px] text-slate-400 uppercase font-mono">Canal Verde</span>
+                        <span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider font-mono">Canal Verde</span>
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 pt-2 border-t border-slate-800 text-xs">
-                      {currentAnalytics.distribuicaoCanais.slice(0, 3).map((c, i) => (
-                        <div key={i} className="flex items-center justify-between text-[11px]">
-                          <span className="flex items-center gap-1.5 text-slate-300">
-                            <span className="w-2 h-2 rounded-full" style={{ background: c.color }} />
-                            <span>{c.canal.split("(")[0]}</span>
-                          </span>
-                          <span className="font-mono text-slate-200">
-                            <strong>{c.quantidade}</strong> ({c.percentual}%)
-                          </span>
-                        </div>
-                      ))}
+                    <div className="space-y-2 pt-2 border-t border-slate-800 text-xs">
+                      {currentAnalytics.distribuicaoCanais.slice(0, 3).map((c, i) => {
+                        const isVerde = c.canal.includes("VERDE");
+                        const isVermelho = c.canal.includes("VERMELHO");
+                        const badgeColor = isVerde ? "text-emerald-400 bg-emerald-950/60 border-emerald-800/60" : isVermelho ? "text-rose-400 bg-rose-950/60 border-rose-800/60" : "text-amber-400 bg-amber-950/60 border-amber-800/60";
+                        const barColor = isVerde ? "bg-emerald-500" : isVermelho ? "bg-rose-500" : "bg-amber-500";
+                        return (
+                          <div key={i} className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="flex items-center gap-1.5 font-bold text-slate-200">
+                                <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${badgeColor}`}>
+                                  {c.canal.split("(")[0].trim()}
+                                </span>
+                                <span className="text-[10px] text-slate-400 font-normal">
+                                  {isVerde ? "Automático" : isVermelho ? "Física e Doc." : "Documental"}
+                                </span>
+                              </span>
+                              <span className="font-mono text-slate-200 font-bold">
+                                {formatNumberBr(c.quantidade)} <span className="text-slate-400 font-normal">({c.percentual}%)</span>
+                              </span>
+                            </div>
+                            <div className="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                              <div className={`h-full rounded-full ${barColor}`} style={{ width: `${c.percentual}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1226,58 +1309,76 @@ export function Dashboard({
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   
                   {/* Top Portos & Fronteiras */}
-                  <div className="p-5 rounded-2xl border shadow-xl" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+                  <div className="p-5 rounded-2xl border shadow-xl flex flex-col justify-between" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
                     <div className="flex items-center justify-between pb-3 mb-3 border-b" style={{borderColor:'var(--border-base)'}}>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-cyan-400" />
                         <span>Principais Pontos de Entrada / Fronteiras Aduaneiras</span>
                       </h3>
-                      <span className="text-[10px] font-mono text-slate-400">Ranking Top 8</span>
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                        Ranking Top 8
+                      </span>
                     </div>
 
-                    <div className="h-64 w-full">
+                    <div className="h-72 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                          data={currentAnalytics.distribuicaoPortos.slice(0, 8)}
+                          data={topPortosFormatted}
                           layout="vertical"
-                          margin={{ top: 5, right: 20, left: 90, bottom: 5 }}
+                          margin={{ top: 5, right: 45, left: 15, bottom: 5 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                          <XAxis type="number" stroke="#64748b" tick={{ fontSize: 10 }} />
-                          <YAxis type="category" dataKey="porto" stroke="#64748b" tick={{ fontSize: 10 }} width={90} />
-                          <Tooltip 
-                            contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "12px", color: "#fff" }}
+                          <ChartGradients />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
+                          <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                          <YAxis 
+                            type="category" 
+                            dataKey="nomeFormatado" 
+                            stroke="#94a3b8" 
+                            tick={{ fontSize: 11, fontWeight: 600 }} 
+                            width={135} 
                           />
-                          <Bar dataKey="quantidade" name="Processos" fill="#0069D9" radius={[0, 4, 4, 0]} />
+                          <Tooltip content={<CustomRankingTooltip />} />
+                          <Bar dataKey="quantidade" name="Processos" fill="url(#gradPortos)" radius={[0, 8, 8, 0]}>
+                            <LabelList dataKey="quantidade" position="right" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
+                          </Bar>
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
                   </div>
 
                   {/* Top Mercadorias / Produtos */}
-                  <div className="p-5 rounded-2xl border shadow-xl" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+                  <div className="p-5 rounded-2xl border shadow-xl flex flex-col justify-between" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
                     <div className="flex items-center justify-between pb-3 mb-3 border-b" style={{borderColor:'var(--border-base)'}}>
                       <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                        <Package className="w-4 h-4 text-amber-400" />
+                        <Package className="w-4 h-4 text-emerald-400" />
                         <span>Mix de Mercadorias Importadas (Top Produtos)</span>
                       </h3>
-                      <span className="text-[10px] font-mono text-slate-400">Ranking Top 8</span>
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                        Ranking Top 8
+                      </span>
                     </div>
 
-                    <div className="h-64 w-full">
+                    <div className="h-72 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
-                          data={currentAnalytics.distribuicaoProdutos.slice(0, 8)}
+                          data={topProdutosFormatted}
                           layout="vertical"
-                          margin={{ top: 5, right: 20, left: 110, bottom: 5 }}
+                          margin={{ top: 5, right: 45, left: 15, bottom: 5 }}
                         >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                          <XAxis type="number" stroke="#64748b" tick={{ fontSize: 10 }} />
-                          <YAxis type="category" dataKey="produto" stroke="#64748b" tick={{ fontSize: 10 }} width={110} />
-                          <Tooltip 
-                            contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "12px", color: "#fff" }}
+                          <ChartGradients />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
+                          <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                          <YAxis 
+                            type="category" 
+                            dataKey="nomeFormatado" 
+                            stroke="#94a3b8" 
+                            tick={{ fontSize: 11, fontWeight: 600 }} 
+                            width={145} 
                           />
-                          <Bar dataKey="quantidade" name="Processos" fill="#10b981" radius={[0, 4, 4, 0]} />
+                          <Tooltip content={<CustomRankingTooltip />} />
+                          <Bar dataKey="quantidade" name="Processos" fill="url(#gradProdutos)" radius={[0, 8, 8, 0]}>
+                            <LabelList dataKey="quantidade" position="right" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
+                          </Bar>
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -1336,6 +1437,130 @@ export function Dashboard({
                         </div>
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Gráficos Visuais de Lead Time: Por Etapa e Comparativo por Modal */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Gráfico 1: Duração Média por Etapa do Processo */}
+                  <div className="p-5 rounded-2xl border shadow-xl flex flex-col justify-between" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+                    <div className="flex items-center justify-between pb-3 mb-2 border-b" style={{borderColor:'var(--border-base)'}}>
+                      <div>
+                        <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-emerald-400" />
+                          <span>Duração Média por Etapa do Processo Aduaneiro</span>
+                        </h4>
+                        <p className="text-[11px] text-slate-400">Dias médios decorridos entre os marcos operacionais</p>
+                      </div>
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                        Total: {currentAnalytics.kpis.leadTimeMedioGeralDias} dias
+                      </span>
+                    </div>
+
+                    <div className="h-72 w-full pt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={currentAnalytics.leadTimeEtapas.slice(0, 4).map(e => ({
+                            ...e,
+                            nomeCurto: e.etapa.replace(/\s*\(.*\)/, '').replace(/->/g, '→')
+                          }))}
+                          layout="vertical"
+                          margin={{ top: 10, right: 45, left: 15, bottom: 5 }}
+                        >
+                          <ChartGradients />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
+                          <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                          <YAxis 
+                            dataKey="nomeCurto" 
+                            type="category" 
+                            stroke="#94a3b8" 
+                            tick={{ fontSize: 11, fontWeight: 600 }} 
+                            width={140} 
+                          />
+                          <Tooltip 
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                const item = payload[0].payload;
+                                return (
+                                  <div className="p-3 bg-slate-900/95 border border-slate-700 rounded-xl shadow-2xl text-xs space-y-1">
+                                    <strong className="text-white block font-bold">{item.etapa}</strong>
+                                    <div className="text-emerald-400 font-mono font-bold text-sm">
+                                      {item.diasMedios} dias médios
+                                    </div>
+                                    <div className="text-slate-400 text-[11px]">
+                                      {item.descricao}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Bar dataKey="diasMedios" name="Dias Médios" fill="url(#gradCanalVerde)" radius={[0, 8, 8, 0]}>
+                            <LabelList dataKey="diasMedios" position="right" fill="#94a3b8" fontSize={11} fontWeight={700} formatter={(v: number) => `${v}d`} />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+
+                  {/* Gráfico 2: Comparativo de Lead Time Total por Modal */}
+                  <div className="p-5 rounded-2xl border shadow-xl flex flex-col justify-between" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+                    <div className="flex items-center justify-between pb-3 mb-2 border-b" style={{borderColor:'var(--border-base)'}}>
+                      <div>
+                        <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                          <Truck className="w-4 h-4 text-amber-400" />
+                          <span>Comparativo de Lead Time Total por Modal de Transporte</span>
+                        </h4>
+                        <p className="text-[11px] text-slate-400">Tempo médio porta a porta (Embarque até Saída do Recinto)</p>
+                      </div>
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
+                        Benchmark Operacional
+                      </span>
+                    </div>
+
+                    <div className="h-72 w-full pt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={[
+                            { modal: "Rodoviário (Fronteiras)", dias: 4.5, obs: "São Borja, Uruguaiana, Foz" },
+                            { modal: "Marítimo (Longo Curso)", dias: 18.2, obs: "Santos, Manaus, SFS" },
+                            { modal: "Aéreo (Prioritário)", dias: 2.8, obs: "Guarulhos, Viracopos" }
+                          ]}
+                          margin={{ top: 20, right: 25, left: -10, bottom: 5 }}
+                        >
+                          <ChartGradients />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.35} />
+                          <XAxis dataKey="modal" stroke="#94a3b8" tick={{ fontSize: 11, fontWeight: 500 }} />
+                          <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                          <Tooltip 
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                const item = payload[0].payload;
+                                return (
+                                  <div className="p-3 bg-slate-900/95 border border-slate-700 rounded-xl shadow-2xl text-xs space-y-1">
+                                    <strong className="text-white block font-bold">{item.modal}</strong>
+                                    <div className="text-amber-400 font-mono font-bold text-sm">
+                                      {item.dias} dias médios
+                                    </div>
+                                    <div className="text-slate-400 text-[11px]">
+                                      {item.obs}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Bar dataKey="dias" name="Lead Time Médio (Dias)" radius={[8, 8, 0, 0]}>
+                            <Cell key="cell-rodov" fill="url(#gradRodoviario)" />
+                            <Cell key="cell-marit" fill="url(#gradMaritimo)" />
+                            <Cell key="cell-aereo" fill="url(#gradAereo)" />
+                            <LabelList dataKey="dias" position="top" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => `${v} dias`} />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
                 </div>
 
@@ -1636,6 +1861,7 @@ export function Dashboard({
                     <div className="h-64 w-full relative flex items-center justify-center my-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
+                          <ChartGradients />
                           <Pie
                             data={currentAnalytics.distribuicaoCanais}
                             dataKey="quantidade"
@@ -1644,22 +1870,21 @@ export function Dashboard({
                             cy="50%"
                             innerRadius={65}
                             outerRadius={95}
-                            paddingAngle={3}
+                            paddingAngle={4}
+                            cornerRadius={6}
                           >
-                            {currentAnalytics.distribuicaoCanais.map((entry, index) => (
-                              <Cell key={`cell-canal-${index}`} fill={entry.color} />
-                            ))}
+                            <Cell key="cell-canal-0" fill="url(#gradCanalVerde)" stroke="#0f172a" strokeWidth={2} />
+                            <Cell key="cell-canal-1" fill="url(#gradCanalAmarelo)" stroke="#0f172a" strokeWidth={2} />
+                            <Cell key="cell-canal-2" fill="url(#gradCanalVermelho)" stroke="#0f172a" strokeWidth={2} />
                           </Pie>
-                          <Tooltip 
-                            contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "12px", color: "#fff" }}
-                          />
+                          <Tooltip content={<CustomGlassTooltip />} />
                         </PieChart>
                       </ResponsiveContainer>
-                      <div className="absolute inset-0 m-auto flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-2xl font-black text-emerald-400 font-mono">
+                      <div className="absolute inset-0 m-auto flex flex-col items-center justify-center pointer-events-none text-center">
+                        <span className="text-3xl font-black text-emerald-400 font-mono tracking-tight drop-shadow-sm">
                           {currentAnalytics.kpis.taxaCanalVerdePercent}%
                         </span>
-                        <span className="text-[10px] text-slate-400 uppercase font-mono">Canal Verde</span>
+                        <span className="text-[10px] text-slate-300 font-bold uppercase tracking-wider font-mono">Canal Verde</span>
                       </div>
                     </div>
 
