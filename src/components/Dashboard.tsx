@@ -65,9 +65,9 @@ import { KpiCard } from "./KpiCard";
 import { ExecutiveBanner } from "./ExecutiveBanner";
 import { ProcessDetailModal } from "./ProcessDetailModal";
 import { AdminMetricsDictionaryPage } from "./AdminMetricsDictionaryPage";
-import { AuditViewMappingPage } from "./AuditViewMappingPage";
 import { OperationalGuidePage } from "./OperationalGuidePage";
 import { FollowOperacionalView } from "./FollowOperacionalView";
+import { PortosEFronteirasView } from "./PortosEFronteirasView";
 import { useTheme } from "../App";
 import { formatDatePtBr, formatNumberBr } from "../utils";
 import { computeDashboardDataFromProcesses } from "../analyticsUtils";
@@ -225,7 +225,7 @@ export function Dashboard({
   const [currentLang, setCurrentLang] = useState<Language>(() => (userLanguage as Language) || "pt");
   const t = getTranslation(currentLang);
 
-  const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario" | "auditoria">("visao-geral");
+  const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario">("visao-geral");
   const [selectedProcess, setSelectedProcess] = useState<PmiProcessItem | null>(null);
 
   // Estados de dados da API BigQuery
@@ -657,23 +657,17 @@ export function Dashboard({
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
                   PMI FOODS
                 </span>
-                {isFromBigQuery ? (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    BigQuery Live (2.319 Linhas)
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                    Demonstração / Mock
-                  </span>
-                )}
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold flex items-center gap-1" title="Sincronização diária de dados D-1 via pipeline do Google BigQuery">
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Portal do Cliente
+                </span>
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold flex items-center gap-1">
                   <RefreshCw className="w-3 h-3 text-cyan-400" />
                   Atualização: 1x ao dia
                 </span>
               </div>
               <h1 className="text-xs text-slate-300 font-medium">
-                Torre de Controle de Importação • Volumetria, Parametrização & Modais Averbados
+                Portal de Indicadores de Importação • Volumetria, Parametrização & Modais Averbados
               </h1>
             </div>
           </div>
@@ -734,37 +728,65 @@ export function Dashboard({
         {/* ============================================================
          * BARRA DE NAVEGAÇÃO DE ABAS
          * ============================================================ */}
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 pb-2">
-          {[
-            { id: "visao-geral", label: "Visão Geral & Volumetria", icon: BarChart3 },
-            { id: "follow-operacional", label: "Follow Diário da Operação", icon: ClipboardList },
-            { id: "lead-time", label: "Tempos de Ciclo & Lead Time", icon: Clock },
-            { id: "modais-averbados", label: "Modais & Volumes Averbados", icon: Truck },
-            { id: "canais", label: "Parametrização RFB & Aduana", icon: ShieldCheck },
-            { id: "portos", label: "Portos & Fronteiras", icon: MapPin },
-            { id: "produtos", label: "Produtos & Fornecedores", icon: Package },
-            { id: "processos", label: `Tabela de Processos (${filteredProcessos.length})`, icon: Layers },
-            { id: "guia-operacional", label: "Guia Operacional", icon: BookOpen },
-            { id: "dicionario", label: "Dicionário de Métricas", icon: HelpCircle },
-            { id: "auditoria", label: "Auditoria BigQuery", icon: Database },
-          ].map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 pb-2">
+          {/* Abas Operacionais Principais */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {[
+              { id: "visao-geral", label: "Visão Geral", icon: BarChart3 },
+              { id: "follow-operacional", label: "Follow Diário", icon: ClipboardList },
+              { id: "lead-time", label: "Tempos de Ciclo", icon: Clock },
+              { id: "modais-averbados", label: "Modais & Volumes", icon: Truck },
+              { id: "canais", label: "Parametrização RFB", icon: ShieldCheck },
+              { id: "portos", label: "Portos & Fronteiras", icon: MapPin },
+              { id: "produtos", label: "Produtos & Fabricantes", icon: Package },
+              { id: "processos", label: `Processos (${filteredProcessos.length})`, icon: Layers },
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Documentação e Fichas Técnicas (Discreto na Direita) */}
+          <div className="flex items-center gap-1.5 pl-3 border-l border-slate-800 shrink-0">
+            <button
+              onClick={() => setActiveTab("dicionario")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab === "dicionario"
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                  : 'text-slate-400 hover:text-indigo-300 hover:bg-slate-900/60'
+              }`}
+              title="Fichas Técnicas dos Indicadores PMI Foods"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Fichas Técnicas dos KPIs</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("guia-operacional")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab === "guia-operacional"
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
+                  : 'text-slate-400 hover:text-indigo-300 hover:bg-slate-900/60'
+              }`}
+              title="Guia do Usuário"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+              <span>Guia do Cliente</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -782,10 +804,6 @@ export function Dashboard({
           />
         )}
 
-        {activeTab === "auditoria" && (
-          <AuditViewMappingPage onBack={() => setActiveTab("visao-geral")} language={currentLang} />
-        )}
-
         {activeTab === "dicionario" && (
           <AdminMetricsDictionaryPage onBack={() => setActiveTab("visao-geral")} language={currentLang} />
         )}
@@ -795,7 +813,7 @@ export function Dashboard({
         )}
 
         {/* Abas analíticas e tabela de processos */}
-        {activeTab !== "auditoria" && activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && (
+        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && (
           <>
             {/* Banner Executivo PMI Foods */}
             <ExecutiveBanner 
@@ -1041,8 +1059,8 @@ export function Dashboard({
                         </h3>
                         <p className="text-[11px] text-slate-400">Distribuição mensal entre modais Rodoviário, Marítimo e Aéreo</p>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">
-                        Total: {currentAnalytics.kpis.totalProcessos} ops
+                      <span className="text-[10px] font-mono text-slate-400 bg-slate-900 px-2.5 py-1 rounded border border-slate-800">
+                        Total: {currentAnalytics.kpis.totalProcessos} processos
                       </span>
                     </div>
 
@@ -1164,7 +1182,7 @@ export function Dashboard({
                             <span className="text-xs font-mono font-bold text-slate-400">{m.percentual}%</span>
                           </div>
                           <div className="text-2xl font-black font-mono text-white mb-1">
-                            {formatNumberBr(m.total)} <span className="text-xs font-normal text-slate-400">ops</span>
+                            {formatNumberBr(m.total)} <span className="text-xs font-normal text-slate-400">processos</span>
                           </div>
                           <div className="text-[11px] text-slate-300">
                             <strong>{formatNumberBr(m.averbados)}</strong> averbados ({m.taxaAverbacao}%)
@@ -1357,49 +1375,13 @@ export function Dashboard({
             )}
 
             {/* ============================================================
-             * ABA: PORTOS & FRONTEIRAS
+             * ABA: PORTOS & FRONTEIRAS (COM GRÁFICOS VISUAIS)
              * ============================================================ */}
             {activeTab === "portos" && (
-              <div className="space-y-6">
-                <div className="p-5 rounded-2xl border shadow-xl" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
-                  <div className="pb-4 mb-4 border-b" style={{borderColor:'var(--border-base)'}}>
-                    <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-cyan-400" />
-                      <span>Análise Profunda por Ponto de Entrada / Fronteira Aduaneira</span>
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Volumetria, modais de transporte e representatividade por inspetoria da Receita Federal
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {currentAnalytics.distribuicaoPortos.map((p, idx) => (
-                      <div 
-                        key={idx}
-                        className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 hover:border-slate-700 transition-all"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-mono font-bold text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-900">
-                            #{idx + 1}
-                          </span>
-                          <span className="text-base font-black font-mono text-white">{p.quantidade} ops</span>
-                        </div>
-                        <h4 className="text-xs font-bold text-slate-200">{p.porto}</h4>
-                        <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
-                          <div 
-                            className="bg-blue-500 h-full rounded-full" 
-                            style={{ width: `${Math.min(100, (p.quantidade / (currentAnalytics.kpis.totalProcessos || 1)) * 100)}%` }} 
-                          />
-                        </div>
-                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1">
-                          <span>{p.percentual}% do total</span>
-                          <span>Rodov: {p.rodoviario || 0} • Marít: {p.maritimo || 0}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <PortosEFronteirasView 
+                distribuicaoPortos={currentAnalytics.distribuicaoPortos}
+                processes={filteredProcessos}
+              />
             )}
 
             {/* ============================================================
@@ -1770,8 +1752,8 @@ export function Dashboard({
                       {currentAnalytics.distribuicaoProdutos.map((p, idx) => (
                         <div key={idx} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-200">{p.produto}</span>
-                          <span className="font-mono text-slate-400 font-bold">
-                            {p.quantidade} ops ({p.percentual}%)
+                          <span className="font-mono text-cyan-300 font-bold">
+                            {p.quantidade} processos ({p.percentual}%)
                           </span>
                         </div>
                       ))}
@@ -1788,8 +1770,8 @@ export function Dashboard({
                       {currentAnalytics.distribuicaoFabricantes.map((f, idx) => (
                         <div key={idx} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-200">{f.fabricante}</span>
-                          <span className="font-mono text-slate-400 font-bold">
-                            {f.quantidade} ops ({f.percentual}%)
+                          <span className="font-mono text-indigo-300 font-bold">
+                            {f.quantidade} processos ({f.percentual}%)
                           </span>
                         </div>
                       ))}
@@ -1974,8 +1956,8 @@ export function Dashboard({
         <div className="max-w-[1600px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>© 2026 Pibernat Logística & PMI Foods — Todos os direitos reservados.</span>
           <span className="flex items-center gap-1.5 text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            BigQuery Connector Ativo • warehouse-pibernat.Clientes_impo.PMI_FCOMEX_IMPO
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            Painel Executivo de Gestão & Indicadores de Importação • PMI Foods
           </span>
         </div>
       </footer>
