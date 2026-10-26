@@ -143,6 +143,3 @@ export function generateMockPmiData(count = 120): PmiDashboardData {
 
   return computeDashboardDataFromProcesses(processos);
 }
-
-// Backward compatibility alias
-export const generateMockLactalisData = generateMockPmiData;

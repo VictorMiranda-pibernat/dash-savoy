@@ -36,7 +36,7 @@ function applyTheme(theme: Theme) {
 function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      const saved = (localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem("lactalis-theme")) as Theme | null;
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
       if (saved === "light" || saved === "dark") return saved;
       if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch {}

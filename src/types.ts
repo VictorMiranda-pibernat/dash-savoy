@@ -70,8 +70,6 @@ export interface PmiProcessItem {
   isDlv?: boolean;                     // True se modal for entrada/saída ficta
 }
 
-// Aliases para compatibilidade total de tipos
-export type LactalisProcessItem = PmiProcessItem;
 
 export interface KpiMetric {
   id: string | number;
@@ -191,8 +189,6 @@ export interface PmiDashboardData {
   // Campos de integridade
   integridadeDados?: { campo: string; preenchidos: number; total: number; percentual: number; categoria: string }[];
 }
-
-export type LactalisDashboardData = PmiDashboardData;
 
 export type UserRole = "operacao" | "cliente" | "admin";
 export type UserLanguage = "pt" | "es" | "en";

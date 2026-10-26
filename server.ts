@@ -26,7 +26,7 @@ async function startServer() {
   });
 
   // API do Dashboard PMI (busca do BigQuery ou Mock fallback)
-  app.get(["/api/pmi/kpis", "/api/lactalis/kpis", "/api/kpis"], async (req, res) => {
+  app.get(["/api/pmi/kpis", "/api/kpis"], async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === "true";
       const result = await PmiBigQueryService.fetchDashboardData(forceRefresh);
@@ -48,7 +48,7 @@ async function startServer() {
     }
   });
 
-  app.get(["/api/pmi/processes", "/api/lactalis/processes", "/api/processes"], async (req, res) => {
+  app.get(["/api/pmi/processes", "/api/processes"], async (req, res) => {
     try {
       const result = await PmiBigQueryService.fetchDashboardData(false);
       return res.json({

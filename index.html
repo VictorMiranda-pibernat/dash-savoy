@@ -11,7 +11,7 @@
     <script>
       (function() {
         try {
-          var saved = localStorage.getItem('pmi-theme') || localStorage.getItem('lactalis-theme');
+          var saved = localStorage.getItem('pmi-theme');
           if (saved === 'light') {
             document.documentElement.classList.remove('dark');
             document.documentElement.classList.add('light');

@@ -347,6 +347,3 @@ export class PmiBigQueryService {
     return { data: this.cachedData, fromBigQuery: false };
   }
 }
-
-// Alias para manter compatibilidade com server.ts e testes existentes
-export const LactalisBigQueryService = PmiBigQueryService;
