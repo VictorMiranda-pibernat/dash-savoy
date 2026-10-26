@@ -1,28 +1,53 @@
-# Lactalis KPI Dashboard — Divisão de Exportação & Logística
+# PMI Foods KPI Dashboard — Gestão de Importação & Logística Aduaneira
 
-Dashboard executivo e operacional de alta performance para monitoramento de KPIs de exportação da **Lactalis do Brasil**.
-
----
-
-## 🚀 Acesso à Produção (Google Cloud Run)
-
-🔗 **URL Oficial:** [https://lactalis-kpi-dashboard-1083642144808.southamerica-east1.run.app](https://lactalis-kpi-dashboard-1083642144808.southamerica-east1.run.app)
+Dashboard executivo e operacional de alta performance desenvolvido pela **Pibernat Logística** para monitoramento em tempo real de KPIs de importação da **PMI Foods**.
 
 ---
 
-## 📊 Principais Recursos & Abas
+## 🔗 Conexão com o Google BigQuery
 
-- **Visão Geral & OTD:** 8 KPI Cards executivos, gráficos de embarques por modal/mês, evolução de OTD vs meta e volume por planta.
-- **Lead Time por Etapa:** Funil com as 5 etapas operacionais (*NF $\rightarrow$ Coleta $\rightarrow$ Cut-off $\rightarrow$ ETD $\rightarrow$ ETA $\rightarrow$ Entrega*).
-- **Aging de Documentos:** Monitoramento de BL, AWB e CRT em faixas de dias pendentes.
-- **Ocorrências & Avarias:** Gráfico de Pareto de causas-raízes e impacto em horas.
-- **Tabela de Embarques:** Listagem completa com busca rápida, paginação, exportação CSV e ficha técnica do processo.
-- **Dicionário de Métricas:** Mapeamento oficial de regras de negócio.
-- **Auditoria de Campos & View:** Matriz detalhada correlacionando cada coluna da View BigQuery aos indicadores e gráficos correspondentes.
+- **Projeto GCP:** `warehouse-pibernat`
+- **Dataset:** `Clientes_impo`
+- **Tabela:** `PMI_FCOMEX_IMPO`
+- **Localização:** `southamerica-east1`
+- **Total de Processos Mapeados:** 2.319 processos reais conectados ao vivo via ADC.
 
 ---
 
-## 📄 Logs e Documentação Completa
+## 📊 Principais Indicadores & Abas
 
-Para detalhes de todas as alterações, arquitetura e linhagem de dados, consulte o arquivo:
-👉 [LOG_DE_IMPLEMENTACAO_LACTALIS.md](./LOG_DE_IMPLEMENTACAO_LACTALIS.md)
+- **Visão Geral & Volumetria:** Total de processos, taxa de Canal Verde (98.7%), adoção da Nova DUIMP, processos concluídos vs em andamento e volumetria mensal por via (Rodoviário, Marítimo, Aéreo).
+- **Tempos de Ciclo & Lead Time:** Funil de 5 etapas monitoradas (Trânsito Internacional $\rightarrow$ Presença & Registro DI $\rightarrow$ Parametrização RFB $\rightarrow$ Liberação MAPA $\rightarrow$ Saída do Recinto).
+- **Portos & Fronteiras:** Distribuição de entrada aduaneira (São Borja, Uruguaiana, Foz do Iguaçu, Chuí, Manaus, Santos, etc.).
+- **Canais RFB & Aduana:** Monitoramento de conferência da Receita Federal (Canal Verde, Amarelo, Vermelho).
+- **Produtos & Fabricantes:** Mix de mercadorias (Leite em Pó, Sebo Bovino, Taurina, Carnes/Picanha, Whey Protein) e fornecedores internacionais.
+- **Tabela de Processos:** Listagem com busca global, paginação dinâmica (10 a 100/pág), exportação CSV completa (compatível com Excel) e modal de detalhes do processo com trilha dos 7 marcos operacionais.
+- **Dicionário & Auditoria:** Documentação técnica completa das 21 colunas da tabela `PMI_FCOMEX_IMPO`.
+
+---
+
+## 🔄 Frequência de Atualização & Indexador
+
+- **Atualização da Base:** 1x por dia (Carga diária automática via BigQuery).
+- **Indexador Oficial:** Data de Desembaraço (`IM0028_PROCESSO_DESEMBARACADO`).
+- **Acesso:** Direto sem necessidade de login.
+
+---
+
+## 💻 Execução Local
+
+```bash
+# Instalação das dependências
+npm install
+
+# Modo Desenvolvimento (com Vite HMR + Express)
+npm run dev
+
+# Build de Produção
+npm run build
+
+# Execução em Produção
+npm start
+```
+
+Acesse em: `http://localhost:8080`

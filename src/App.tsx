@@ -1,7 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode, createContext, useContext, useEffect, useState } from "react";
 import { Dashboard } from "./components/Dashboard";
-import { LoginPage } from "./components/LoginPage";
-import type { UserSession } from "./types";
 
 // ============================================================
 // THEME CONTEXT — Light / Dark Mode
@@ -22,8 +20,7 @@ export function useTheme(): ThemeContextValue {
   return useContext(ThemeContext);
 }
 
-const THEME_STORAGE_KEY = "lactalis-theme";
-const SESSION_STORAGE_KEY = "lactalis-user-session";
+const THEME_STORAGE_KEY = "pmi-theme";
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -39,7 +36,7 @@ function applyTheme(theme: Theme) {
 function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+      const saved = (localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem("lactalis-theme")) as Theme | null;
       if (saved === "light" || saved === "dark") return saved;
       if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch {}
@@ -93,7 +90,7 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 max-w-xl w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <span className="p-2 bg-rose-500/10 rounded-lg border border-rose-500/20 text-xl font-bold">⚠️</span>
-              <h1 className="text-lg font-bold text-white">Ops! Ocorreu um erro na interface do Dashboard Lactalis.</h1>
+              <h1 className="text-lg font-bold text-white">Ops! Ocorreu um erro na interface do Dashboard PMI Foods.</h1>
             </div>
             <p className="text-xs font-mono text-rose-300 bg-slate-950 p-4 rounded border border-slate-800 overflow-x-auto whitespace-pre-wrap">
               {this.state.error?.toString() || "Erro desconhecido na interface React"}
@@ -116,49 +113,19 @@ class ErrorBoundary extends Component<Props, State> {
 }
 
 // ============================================================
-// APP ROOT — Autenticação & Roteamento de Sessão
+// APP ROOT — Acesso Direto ao Dashboard (Sem Login)
 // ============================================================
 export default function App() {
-  const [currentUser, setCurrentUser] = useState<UserSession | null>(() => {
-    try {
-      const saved = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved) as UserSession;
-      }
-    } catch {}
-    return null;
-  });
-
-  const handleLogin = (session: UserSession) => {
-    setCurrentUser(session);
-    try {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-    } catch {}
-  };
-
-  const handleLogout = () => {
-    setCurrentUser(null);
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {}
-  };
-
   return (
     <ThemeProvider>
       <ErrorBoundary>
-        {!currentUser ? (
-          <LoginPage onLogin={handleLogin} />
-        ) : (
-          <Dashboard 
-            userRole={currentUser.role}
-            userLogin={currentUser.login}
-            userName={currentUser.nome}
-            userEmail={currentUser.email}
-            userLanguage={currentUser.language}
-            filterCacOnly={currentUser.filterCacOnly}
-            onLogout={handleLogout}
-          />
-        )}
+        <Dashboard 
+          userRole="operacao"
+          userLogin="operacao.pmi"
+          userName="Operações Pibernat & PMI Foods"
+          userEmail="operacao@pibernat.com.br"
+          userLanguage="pt"
+        />
       </ErrorBoundary>
     </ThemeProvider>
   );

@@ -1,113 +1,77 @@
-// Types for Lactalis Export & Logistics Dashboard
-export type ModalType = "Marítimo" | "Rodoviário" | "Aéreo";
-export type OtdStatus = "No Prazo" | "Atrasado" | "Em Trânsito";
-export type DdlStatus = "Cumprido" | "Expirado" | "Pendente" | "N/A";
-export type DocStatus = "Emitido" | "Pendente" | "Em Revisão" | "Enviado ao Cliente";
-export type ProcessStatus = "Entregue" | "Em Trânsito" | "Aguardando Embarque" | "Em Carregamento" | "Desembaraçado";
-export type ResponsabilidadeDespesa = "Comissária" | "Importador" | "Administrativo" | "Exportador" | string;
+// Types for PMI Foods Import & Logistics KPI Dashboard - Pibernat Logística
 
-export interface DespesaItem {
-  id?: number | string;
-  codigo?: string;              // Ex: DE0402, DE0792, DE0505
-  dataCadastro?: string;        // Data de cadastro da despesa
-  despesa: string;             // Nome/Descrição da despesa
-  dataVencimento?: string;      // Vencimento da fatura/boleto
-  fornecedor?: string;          // Razão social / Fantasia do fornecedor
-  contaFornecedor?: string;     // Banco / Agência / Conta
-  responsabilidade?: ResponsabilidadeDespesa; // Comissária vs Importador vs Administrativo
-  formaPagamento?: string;      // Boleto, Depósito, Dinheiro
-  valorRs: number;              // Valor Nominal / Real em R$
-  valorLiquido: number;         // Valor Líquido em R$
-  dataPagamento?: string;       // Data da baixa/pagamento
-  situacao: "Pago" | "Pendente" | "Aprovado" | "Cancelado" | string; // Situação
-  aprovacao?: string;           // Analista que aprovou
+export type ModalType = "Rodoviário" | "Marítimo" | "Aéreo" | "Entrada/Saída Ficta" | string;
+export type CanalRfbType = "VERDE" | "AMARELO" | "VERMELHO" | "CINZA" | "NÃO PARAMETRIZADO";
+export type TipoDeclaracao = "DI" | "DUIMP" | string;
+export type ProcessStatus = 
+  | "Concluído (Saída Recinto)"
+  | "Liberado / Desembaraçado"
+  | "Em Análise RFB"
+  | "Aguardando Registro"
+  | "Em Trânsito Internacional";
+
+export interface PmiProcessItem {
+  id: string;                          // Identificador único (NUMERO ou REF_PMI)
+  numeroProcesso: string;              // NUMERO: Código interno Pibernat FComex (ex: SBJI2551852)
+  refPmi: string;                      // REF_PMI: Referência / PO do cliente PMI Foods (ex: PMI873042 - RUNFO)
+  viaTransporte: ModalType;            // VIA_DE_TRANSPORTE: RODOVIARIA, MARITIMA, AEREA, etc.
+  modal: ModalType;                    // Alias para compatibilidade visual
+  portoFronteira: string;              // PORTO_FRONTEIRA: IRF - SÃO BORJA, ALF - URUGUAIANA, etc.
+  produto: string;                     // PRODUTO: LEITE EM PO, PICANHA, SEBO BOVINO, TAURINA, etc.
+  conhecimento?: string;               // CONHECIMENTO: CRT, BL, AWB
+  fabricante?: string;                 // FABRICANTE: Razão social da planta/fornecedor
+  canalRfb: CanalRfbType;              // CANAL: VERDE, AMARELO, VERMELHO, CINZA
+  diNumero?: string;                   // DI_NUMERO: Número da Declaração de Importação
+  diSituacao?: string;                 // DI_SITUACAO: Situação da DI (VERDE, DESEMBARACADA, etc.)
+  tipoDocumento: TipoDeclaracao;       // DI_DUIMP: 'DI' ou 'DUIMP'
+  ceMercanteMic?: string;              // CE_MERCANTE_MIC: CE Mercante ou MIC-DTA
+  lpcoNumero?: string;                 // LPCO_NUMERO: Número LPCO (MAPA / ANVISA)
+  liNumero?: string;                   // LI_NUMERO: Licença de Importação
+  
+  // Marcos de Datas (YYYY-MM-DD e timestamps)
+  dataEmbarque?: string;               // IM0013_DATA_EMBARQUE: Início da jornada internacional
+  dataChegada?: string;                // IM0015_DATA_CHEGADA: Chegada no porto/fronteira
+  dataRegistroFcomex?: string;         // IM0024_DATA_REGISTRO: Registro no FComex
+  dataRegistroDi?: string;             // IM0023_REGISTRO_DA_DI: Registro da DI/DUIMP na RFB
+  dataDesembaraco?: string;            // IM0028_PROCESSO_DESEMBARACADO: Desembaraço aduaneiro
+  dataLiberacaoMercadoria?: string;    // IM0034_LIBERACAO_DA_MERCADORIA: Termo de Liberação MAPA/Terminal
+  dataSaidaRecinto?: string;           // IM0036_SAIDA_RECINTO_ALFANDEGA: Conclusão / Saída do Recinto
+
+  // Indicadores de Lead Time Calculados (em dias corridos)
+  leadTimeTransitoDias?: number;       // Embarque -> Chegada
+  leadTimeRegistroDias?: number;       // Chegada -> Registro DI
+  leadTimeDesembaracoDias?: number;    // Registro DI -> Desembaraço
+  leadTimeLiberacaoDias?: number;      // Desembaraço -> Saída do Recinto
+  leadTimeTotalDias?: number;          // Embarque -> Saída do Recinto (ou até o marco mais recente)
+
+  // Status e Ocorrências Operacionais
+  statusGeral: ProcessStatus;          // Status do funil
+  temOcorrencia: boolean;              // True se canal != VERDE ou tempo de desembaraço anômalo
+  motivoOcorrencia?: string;           // Ex: "Parametrização RFB: Canal Vermelho"
+  categoriaOcorrencia?: string;        // "Conferência Física" | "Conferência Documental" | "Pendência Aduaneira" | "Nenhuma"
+  
+  // Unidade Pibernat / Filial
+  filial: string;                      // Filial Pibernat identificada (SBJ, URG, FZI, CHU, STS, ITJ, etc.)
+  cliente: string;                     // "PMI Foods"
+  paisOrigem?: string;                 // País de procedência inferido (Argentina, Uruguai, Paraguai, etc.)
+  
+  // Dados Enriquecidos da Planilha de Follow Operacional da Pibernat
+  exportador?: string;                 // Nome do Exportador na planilha de follow (ex: GARCIA HNOS, LACTOLANDA)
+  fronteiraFollow?: string;            // Fronteira de entrada (URUGUAIANA, FOZ, SÃO BORJA, DIONISIO)
+  statusLpco?: string;                 // DEFERIDO, INSPEÇÃO FISICA, EM EXIGENCIA, EM ANALISE
+  canalInspecao?: string;              // COLETA DE AMOSTRA, CONF FISICA, CONF DOCUMENTAL, EM ANALISE
+  registroLpco?: string;               // Data de registro do LPCO na planilha
+  parecerOperacional?: string;         // Parecer operacional em tempo real da equipe (ex: "Amostra não conforme", "Ag retorno do laboratorio", etc.)
+
+  // Compatibilidade com componentes legados
+  referenciaLace?: string;             // Alias para refPmi
+  poCliente?: string;                  // Alias para refPmi
+  planta?: string;                     // Alias para fabricante / porto
+  isDlv?: boolean;                     // True se modal for entrada/saída ficta
 }
 
-export interface LactalisProcessItem {
-  id: string | number;
-  referenciaLace: string;        // Ref. Agenciamento / LACE
-  poCliente: string;             // PO do Cliente
-  cliente: string;               // Importador / Cliente Final
-  paisDestino: string;           // País de Destino
-  planta: string;                // Planta Exportadora Lactalis
-  plantaCnpj?: string;           // CNPJ da Planta
-  modal: ModalType;              // Marítimo, Rodoviário, Aéreo
-  produto: string;               // Linha / Nome do Produto
-  sku: string;                   // Código SKU
-  pesoLiquidoKg: number;         // Peso Líquido em kg
-  pesoLiquidoTon: number;        // Peso Líquido em Toneladas
-  valorFobUsd: number;           // Valor FOB USD
-  valorFobBrl?: number;          // Valor Total em Moeda Nacional (R$)
-  precoKgUsd: number;            // Preço por kg em USD ($/kg)
-  precoKgBrl?: number;           // Preço por kg em BRL (R$/kg)
-  
-  // Custos e Despesas Operacionais (Frete Local, Internacional, Taxas, Estadias)
-  despesasOperacionaisBrl: number; // Total de Despesas do Embarque em R$
-  freteInternacionalBrl?: number;  // Frete Internacional Marítimo/Aéreo
-  freteLocalBrl?: number;          // Frete Local / Rodoviário de Coleta
-  taxasLocaisBrl?: number;         // Taxas Portuárias, THC, Scanner, ISPS, BL Fee
-  estadiasDetentionBrl?: number;   // Demurrage, Detention, Extensão de Free Time
-  qtdDespesas?: number;            // Quantidade de lançamentos de despesas
-  despesasPagasBrl?: number;       // Total pago em R$
-  despesasAprovadasBrl?: number;   // Total aprovado em R$
-  despesasComissariaBrl?: number;  // Despesas pagas pela comissária
-  despesasImportadorBrl?: number;  // Despesas pagas pelo importador
-  despesasAdministrativoBrl?: number; // Despesas administrativas
-  despesasItens?: DespesaItem[];   // Lista detalhada das despesas daquele processo (Aba Despesas)
-  
-  // Classificação do Processo (Embarque Real de Exportação vs Declaração Ficta / DLV)
-  isDlv: boolean;                  // True se for Declaração de Liberação Veterinária (Ficta)
-  tipoProcesso: "Embarque" | "DLV";// Classificação visual
-  
-  // Marcos do Lead Time
-  dataEmissaoNf: string;         // Marco 1: Emissão NF (Início)
-  dataCarregamentoPrev: string;  // Previsão Carregamento
-  dataCarregamentoReal?: string; // Marco 2: Carregamento Real (Coleta)
-  dataBooking?: string;          // Data de Confirmação do Booking
-  dataCutOff: string;            // Marco 3: Deadline Cut-off do Porto/Terminal
-  dataEtd: string;               // Marco 4: Data de Partida / Embarque
-  dataEtaPrev: string;           // Previsão de Chegada no Destino
-  dataEtaReal?: string;          // Marco 5: Chegada Real no Destino
-  dataEntregaReal?: string;      // Marco 6: Entrega Final ao Cliente
-  dataSolicitacaoCliente: string;// Data de Solicitação do Cliente
-  
-  // Indicadores de Performance (KPIs)
-  otdStatus: OtdStatus;          // No Prazo vs Atrasado
-  otdDiasDiferenca: number;      // Dias de antecipação (-) ou atraso (+)
-  ddlStatus: DdlStatus;          // Cumprimento do DDL
-  ddlHorasDiferenca?: number;    // Diferença em horas em relação ao Cut-off
-  
-  // Documentação (BL / AWB / CRT)
-  tipoDocumento: "BL" | "AWB" | "CRT";
-  numeroDocumento?: string;
-  dataEmissaoDoc?: string;
-  docStatus: DocStatus;
-  docAgingDias: number;          // Dias pendente / aging
-  
-  // Ocorrências e Avarias
-  temOcorrencia: boolean;
-  motivoOcorrencia?: string;
-  categoriaOcorrencia?: "Atraso de Coleta" | "Avaria de Embalagem" | "Atraso de Booking/Armador" | "Divergência Documental" | "Retenção Alfandegária" | "No-Show Transportadora" | "Nenhuma";
-  descricaoOcorrencia?: string;
-  
-  // Custos e Operação
-  agenteCargas?: string;
-  armadorTransportador?: string;
-  statusGeral: ProcessStatus;
-  portoOrigem?: string;
-  portoDestino?: string;
-  
-  // Dados FComex Siscomex & Auditoria
-  dueNumero?: string;
-  dueSituacao?: string;
-  canalRfb?: "VERDE" | "LARANJA" | "VERMELHO" | "CINZA" | string;
-  chaveNfe?: string;
-  dataDesembaraco?: string;
-  dataDueRegistro?: string;
-  analistaCriacao?: string;
-  valorRs?: number;
-  filial?: "FZI" | "RGD" | string;
-}
+// Aliases para compatibilidade total de tipos
+export type LactalisProcessItem = PmiProcessItem;
 
 export interface KpiMetric {
   id: string | number;
@@ -121,208 +85,123 @@ export interface KpiMetric {
 
 export interface ModalMonthlyData {
   mes: string;
-  mesKey?: string;
-  maritimo: number;
+  mesKey: string;
   rodoviario: number;
+  maritimo: number;
   aereo: number;
+  ficta?: number;
   total: number;
 }
 
-export interface OtdMonthlyData {
-  mes: string;
-  mesKey?: string;
-  otd?: number;
-  otdPercent: number;
-  meta?: number;
-  noPrazo: number;
-  atrasado: number;
-  total: number;
+export interface CanalDistribution {
+  canal: string;
+  quantidade: number;
+  percentual: number;
+  color: string;
+}
+
+export interface PortoDistribution {
+  porto: string;
+  quantidade: number;
+  percentual: number;
+  rodoviario?: number;
+  maritimo?: number;
+  aereo?: number;
+}
+
+export interface ProdutoDistribution {
+  produto: string;
+  quantidade: number;
+  percentual: number;
+}
+
+export interface FabricanteDistribution {
+  fabricante: string;
+  quantidade: number;
+  percentual: number;
 }
 
 export interface LeadTimeStageData {
   etapa: string;
   descricao: string;
   diasMedios: number;
-  metaDias: number;
-  status: "No Prazo" | "Alerta" | "Crítico";
+  diasMedianos?: number;
+  totalProcessos: number;
 }
 
-export interface DocAgingData {
-  faixa: "0-3 dias" | "4-7 dias" | "8-15 dias" | "+15 dias";
-  quantidade: number;
-  percentual: number;
-  documentos: string[];
-}
-
-export interface OcorrenciaMotivoData {
-  motivo: string;
-  quantidade: number;
-  percentual: number;
-  impactoMedioHoras: number;
-}
-
-export type TimeWindowPreset = "ALL" | "7D" | "30D" | "90D" | "180D" | "YTD" | "CUSTOM";
-export type DateFieldTarget = "dataEmissaoNf" | "dataEtd" | "dataEtaPrev" | "dataDesembaraco";
-
-export interface LeadTimeModalData {
-  modal: string;
-  leadTimeMedio: number;
-  metaDias: number;
-  embarques: number;
-}
-
-export interface LeadTimeBucketData {
-  faixa: string;
-  quantidade: number;
-  percentual: number;
-}
-
-export interface LeadTimeTrendData {
-  mes: string;
-  maritimo: number;
-  rodoviario: number;
-  aereo: number;
-  geral: number;
-}
-
-export interface DocStatusDistribution {
-  status: string;
-  quantidade: number;
-  percentual: number;
-  color: string;
-}
-
-export interface DocAgingByModal {
-  faixa: string;
-  BL: number;
-  CRT: number;
-  AWB: number;
-  total: number;
-}
-
-export interface DocAgentSpeedData {
-  agente: string;
-  avgAging: number;
-  totalDocs: number;
-}
-
-export interface ParetoOcorrenciaData {
-  motivo: string;
-  quantidade: number;
-  percentual: number;
-  acumulado: number;
-}
-
-export interface CanaisRfbPlantaData {
-  planta: string;
-  verde: number;
-  laranja: number;
-  vermelho: number;
-  total: number;
-}
-
-export interface OcorrenciasTrendData {
-  mes: string;
-  taxa: number;
-  totalOcorrencias: number;
-  embarques: number;
-}
-
-export interface DataIntegrityMetric {
-  campo: string;
-  preenchidos: number;
-  total: number;
-  percentual: number;
-  categoria: string;
-}
-
-export interface FilterOptions {
+export interface PmiFilterOptions {
+  periodoAno: string;
   periodoMes: string;
-  janelaTemporal?: TimeWindowPreset;
-  dataInicial?: string;
-  dataFinal?: string;
-  campoDataRef?: DateFieldTarget;
-  modal: string;
-  planta: string;
-  paisDestino: string;
-  cliente: string;
+  viaTransporte: string;
+  portoFronteira: string;
+  canalRfb: string;
+  tipoDocumento: string;
   produto: string;
-  status: string;
-  otdStatus: string;
-  ddlStatus: string;
+  fabricante: string;
+  statusGeral: string;
   busca: string;
   filial?: string;
-  tipoProcessoFiltro?: "TODOS" | "EMBARQUES" | "DLV";
+  // Campos legados
+  modal?: string;
+  cliente?: string;
+  planta?: string;
+  paisDestino?: string;
+  status?: string;
+  otdStatus?: string;
+  ddlStatus?: string;
+  tipoProcessoFiltro?: string;
 }
 
-export interface ExtendedAnalyticsData {
-  leadTimePorModal: LeadTimeModalData[];
-  leadTimeFaixas: LeadTimeBucketData[];
-  leadTimeTendencia: LeadTimeTrendData[];
-  docsPorStatus: DocStatusDistribution[];
-  docAgingPorTipo: DocAgingByModal[];
-  docsPorAgente: DocAgentSpeedData[];
-  paretoOcorrencias: ParetoOcorrenciaData[];
-  canaisPorPlanta: CanaisRfbPlantaData[];
-  ocorrenciasTendencia: OcorrenciasTrendData[];
-  integridadeDados: DataIntegrityMetric[];
-}
+export type FilterOptions = PmiFilterOptions;
 
-export interface LactalisDashboardData {
+export interface PmiDashboardData {
   kpis: {
-    totalEmbarques: number;        // Embarques Reais de Exportação
-    totalProcessosGeral: number;   // Total geral incluindo DLVs
-    dlvCount: number;              // Quantidade de DLVs
-    volumeTotalTon: number;        // Volume em Toneladas
-    valorTotalFobUsd: number;      // Valor Total FOB Exportado (USD)
-    valorTotalFobBrl: number;      // Valor Total FOB Exportado (R$)
-    totalDespesasBrl: number;      // Total de Despesas Operacionais (R$)
-    despesasPagasBrl?: number;     // Total de Despesas Pagas (R$)
-    despesasPendentesBrl?: number; // Total de Despesas Pendentes (R$)
-    freteInternacionalTotalBrl?: number; // Total Frete Internacional
-    freteLocalTotalBrl?: number;         // Total Frete Local / Rodoviário
-    taxasLocaisTotalBrl?: number;        // Total Taxas Portuárias / THC
-    estadiasTotalBrl?: number;           // Total Estadias e Demurrage
-    despesasComissariaBrl?: number;      // Despesas Comissária
-    despesasImportadorBrl?: number;      // Despesas Importador
-    despesasAdministrativoBrl?: number;  // Despesas Administrativo
-    precoKgMedioUsd: number;       // Preço Médio por kg ($/kg)
-    otdTaxaPercent: number;
-    cumprimentoDdlPercent: number;
-    taxaOcorrenciasPercent: number;
+    totalProcessos: number;
+    totalEmbarques?: number;            // Alias
+    totalProcessosGeral?: number;       // Alias
+    processosConcluidos: number;
+    processosEmAndamento: number;
+    processosEmTransito: number;
+    taxaCanalVerdePercent: number;
+    totalCanalVerde: number;
+    totalCanalAmarelo: number;
+    totalCanalVermelho: number;
+    totalCanalCinza: number;
+    totalDuimp: number;
+    totalDi: number;
+    taxaAdocaoDuimpPercent: number;
     leadTimeMedioGeralDias: number;
-    docsPendentesCount: number;
+    leadTimeTransitoMedioDias: number;
+    leadTimeDesembaracoMedioDias: number;
+    leadTimeLiberacaoMedioDias: number;
+    totalComLi: number;
+    totalComLpco: number;
+    totalComConhecimento: number;
+    taxaOcorrenciasPercent: number;
   };
-  embarquesPorModalMes: ModalMonthlyData[];
-  otdHistorico: OtdMonthlyData[];
+  volumetriaPorMes: ModalMonthlyData[];
+  embarquesPorModalMes?: ModalMonthlyData[]; // Alias
+  distribuicaoCanais: CanalDistribution[];
+  distribuicaoPortos: PortoDistribution[];
+  distribuicaoProdutos: ProdutoDistribution[];
+  distribuicaoFabricantes: FabricanteDistribution[];
   leadTimeEtapas: LeadTimeStageData[];
-  docAging: DocAgingData[];
-  ocorrenciasPorMotivo: OcorrenciaMotivoData[];
-  volumePorPlanta: { planta: string; volumeTon: number; embarques: number; valorFobUsd?: number; despesasBrl?: number }[];
-  volumePorPais: { pais: string; volumeTon: number; embarques: number; otd: number; valorFobUsd?: number; despesasBrl?: number }[];
-  despesasPorCategoria?: { categoria: string; valorBrl: number; percentual: number }[];
-  despesasPorModal?: { modal: string; valorBrl: number; percentual: number; mediaPorEmbarque: number }[];
-  despesasPorResponsabilidade?: { responsabilidade: string; valorBrl: number; percentual: number }[];
-  processos: LactalisProcessItem[];
-  extendedAnalytics?: ExtendedAnalyticsData;
-  // Campos de conveniência no root sincronizados com kpis
-  despesasTotaisBrl?: number;
-  despesasPagasBrl?: number;
-  despesasPendentesBrl?: number;
-  totalFobBrl?: number;
-  totalFobUsd?: number;
-  totalVolumeTon?: number;
-  totalEmbarques?: number;
+  distribuicaoVias: { via: string; quantidade: number; percentual: number }[];
+  processos: PmiProcessItem[];
+  // Campos de integridade
+  integridadeDados?: { campo: string; preenchidos: number; total: number; percentual: number; categoria: string }[];
 }
 
-export type UserRole = "operacao" | "cliente";
-export type UserLanguage = "pt" | "es";
+export type LactalisDashboardData = PmiDashboardData;
+
+export type UserRole = "operacao" | "cliente" | "admin";
+export type UserLanguage = "pt" | "es" | "en";
 
 export interface UserSession {
   login: string;
   nome: string;
   role: UserRole;
   language: UserLanguage;
-  filterCacOnly: boolean;
+  filterCacOnly?: boolean;
   email?: string;
 }

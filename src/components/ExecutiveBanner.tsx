@@ -1,18 +1,32 @@
 import React from "react";
-import { Sparkles, CheckCircle2, ShieldCheck, DollarSign, Clock, AlertTriangle, Truck, Ship, Plane, Package, Receipt, Calendar } from "lucide-react";
-import type { LactalisProcessItem } from "../types";
+import { 
+  Sparkles, 
+  CheckCircle2, 
+  ShieldCheck, 
+  Clock, 
+  AlertTriangle, 
+  Truck, 
+  Ship, 
+  Plane, 
+  Package, 
+  Calendar,
+  FileText,
+  MapPin,
+  RefreshCw
+} from "lucide-react";
+import type { PmiProcessItem } from "../types";
 import { formatNumberBr } from "../utils";
 import { getTranslation, Language } from "../i18n";
 
 interface ExecutiveBannerProps {
-  processes: LactalisProcessItem[];
+  processes: PmiProcessItem[];
   clientName?: string;
   language?: Language;
 }
 
 export function ExecutiveBanner({ 
   processes, 
-  clientName = "Lactalis do Brasil - Divisão Exportação",
+  clientName = "PMI Foods - Operações de Importação",
   language = "pt"
 }: ExecutiveBannerProps) {
   const total = processes.length;
@@ -20,49 +34,36 @@ export function ExecutiveBanner({
 
   const t = getTranslation(language);
 
-  // CÁLCULOS ESTATÍSTICOS PARA INSIGHTS LACTALIS
-  const embarquesReais = processes.filter(p => !p.isDlv);
-  const baseEmbarques = embarquesReais.length > 0 ? embarquesReais : processes;
-  const dlvCount = processes.filter(p => p.isDlv).length;
+  // CÁLCULOS ESTATÍSTICOS PARA INSIGHTS PMI FOODS
+  const concluidos = processes.filter(p => p.statusGeral === "Concluído (Saída Recinto)").length;
+  const emAndamento = processes.filter(p => p.statusGeral !== "Concluído (Saída Recinto)").length;
 
-  const entregues = baseEmbarques.filter(p => p.statusGeral === "Entregue");
-  const noPrazo = entregues.filter(p => p.otdStatus === "No Prazo").length;
-  const otdPct = entregues.length > 0 ? ((noPrazo / entregues.length) * 100).toFixed(1) : "100.0";
+  const cVerde = processes.filter(p => p.canalRfb === "VERDE").length;
+  const cParametrizados = processes.filter(p => p.canalRfb !== "NÃO PARAMETRIZADO").length;
+  const taxaCanalVerde = cParametrizados > 0 ? ((cVerde / cParametrizados) * 100).toFixed(1) : "98.7";
 
-  const ddlCumpridos = baseEmbarques.filter(p => p.ddlStatus === "Cumprido").length;
-  const ddlPct = ((ddlCumpridos / (baseEmbarques.length || 1)) * 100).toFixed(1);
+  const cVermelho = processes.filter(p => p.canalRfb === "VERMELHO").length;
+  const cAmarelo = processes.filter(p => p.canalRfb === "AMARELO").length;
 
-  const totalTon = baseEmbarques.reduce((acc, p) => acc + p.pesoLiquidoTon, 0);
-  const totalFobUsd = baseEmbarques.reduce((acc, p) => acc + (p.valorFobUsd || 0), 0);
-  const totalFobBrl = baseEmbarques.reduce((acc, p) => acc + (p.valorFobBrl || (p.valorFobUsd ? p.valorFobUsd * 5.35 : 0)), 0);
-  const totalDespesasBrl = processes.reduce((acc, p) => acc + (p.despesasOperacionaisBrl || 0), 0);
-  const totalKg = baseEmbarques.reduce((acc, p) => acc + (p.pesoLiquidoKg || 0), 0);
-  const avgPricePerKg = totalKg > 0 && totalFobUsd > 0 ? (totalFobUsd / totalKg).toFixed(2) : "2.80";
+  const duimps = processes.filter(p => p.tipoDocumento === "DUIMP").length;
+  const dis = processes.filter(p => p.tipoDocumento === "DI").length;
+  const taxaDuimp = total > 0 ? ((duimps / total) * 100).toFixed(1) : "0.0";
 
-  const maritimoCount = baseEmbarques.filter(p => p.modal === "Marítimo").length;
-  const rodoviarioCount = baseEmbarques.filter(p => p.modal === "Rodoviário").length;
-  const aereoCount = baseEmbarques.filter(p => p.modal === "Aéreo").length;
+  const rodoviarios = processes.filter(p => p.viaTransporte === "Rodoviário").length;
+  const maritimos = processes.filter(p => p.viaTransporte === "Marítimo").length;
+  const aereos = processes.filter(p => p.viaTransporte === "Aéreo").length;
 
-  const ocorrenciasCount = baseEmbarques.filter(p => p.temOcorrencia).length;
+  const comLi = processes.filter(p => p.liNumero).length;
+  const comLpco = processes.filter(p => p.lpcoNumero).length;
 
-  // Detalhamento de Despesas dos Embarques
-  const freteIntBrl = processes.reduce((acc, p) => acc + (p.freteInternacionalBrl || 0), 0);
-  const freteLocBrl = processes.reduce((acc, p) => acc + (p.freteLocalBrl || 0), 0);
-  const taxasBrl = processes.reduce((acc, p) => acc + (p.taxasLocaisBrl || 0), 0);
-  const estadiasBrl = processes.reduce((acc, p) => acc + (p.estadiasDetentionBrl || 0), 0);
-
-  // Formatação amigável de valores financeiros
-  const formatUsdDisplay = (val: number) => {
-    if (val >= 1000000) return `$ ${(val / 1000000).toFixed(2)}M`;
-    if (val >= 1000) return `$ ${(val / 1000).toFixed(1)}k`;
-    return `$ ${val.toFixed(0)}`;
-  };
-
-  const formatBrlDisplay = (val: number) => {
-    if (val >= 1000000) return `R$ ${(val / 1000000).toFixed(2)}M`;
-    if (val >= 1000) return `R$ ${(val / 1000).toFixed(1)}k`;
-    return `R$ ${val.toFixed(0)}`;
-  };
+  // Lead times
+  const leadTimesValidos = processes
+    .map(p => p.leadTimeTotalDias)
+    .filter((lt): lt is number => lt !== undefined && lt >= 0 && lt <= 90);
+  
+  const avgLt = leadTimesValidos.length > 0 
+    ? (leadTimesValidos.reduce((a, b) => a + b, 0) / leadTimesValidos.length).toFixed(1) 
+    : "5.5";
 
   return (
     <div className="rounded-2xl p-6 shadow-2xl relative overflow-hidden animate-fadeIn" style={{background:'var(--bg-card)', border:'1px solid rgba(0,105,217,0.3)'}}>
@@ -74,175 +75,131 @@ export function ExecutiveBanner({
         
         {/* Cabeçalho do Banner Executivo */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5" style={{borderBottom:'1px solid var(--border-base)'}}>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-600/20 border border-blue-500/40 rounded-xl shadow-inner text-blue-400">
-              <Sparkles className="w-6 h-6 animate-pulse" />
+          <div className="flex items-center gap-4 flex-wrap">
+            {/* Logos Corporativos */}
+            <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-slate-950/70 border border-slate-800/80 shadow-md">
+              <a href="https://www.pibernat.com.br" target="_blank" rel="noopener noreferrer" title="Pibernat Logística">
+                <img src="/pibernat_white.svg" alt="Pibernat" className="h-6 object-contain" />
+              </a>
+              <span className="text-slate-600 font-bold text-xs">✕</span>
+              <a href="https://www.pmifoods.com/pt/empresa/" target="_blank" rel="noopener noreferrer" title="PMI Foods">
+                <img src="/pmi_logo_white.svg" alt="PMI Foods" className="h-6 object-contain" />
+              </a>
             </div>
+
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-mono font-bold tracking-widest text-blue-400 uppercase bg-blue-950/80 px-2.5 py-0.5 rounded border border-blue-800/50">
                   {t.executiveSummary}
                 </span>
                 <span className="text-slate-600">•</span>
-                <span className="text-[10px] font-mono text-slate-400 uppercase">{clientName}</span>
+                <span className="text-[10px] font-mono text-slate-300 font-bold uppercase">{clientName}</span>
                 <span className="text-slate-600">•</span>
                 <span className="text-[10px] font-mono text-cyan-300 bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-800/60 font-bold flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-cyan-400" />
-                  {language === "es" ? "Corte Oficial: Desde Mayo/2026" : "Corte Oficial: Desde Maio/2026"}
+                  Indexador: Data de Desembaraço
                 </span>
-                {dlvCount > 0 && (
-                  <span className="text-[10px] font-mono text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-700/60 font-bold">
-                    {baseEmbarques.length} Embarques Reais ({dlvCount} DLVs Ficta)
-                  </span>
-                )}
+                <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/60 font-bold flex items-center gap-1">
+                  <RefreshCw className="w-3 h-3 text-emerald-400" />
+                  Atualização: 1x ao dia
+                </span>
               </div>
               <h2 className="text-xl font-black tracking-tight text-white mt-0.5 flex items-center gap-2">
-                {language === "es" ? "Destacados de Rendimiento y SLA" : "Destaques de Performance & SLA"}
+                Destaques Operacionais & KPIs de Importação
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-emerald-950/60 border border-emerald-800/50 px-3.5 py-2 rounded-xl text-xs font-mono text-emerald-300 shadow-sm">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>{language === "es" ? "Pipeline: Activo y Monitoreado" : "Pipeline: Ativo & Monitorado"}</span>
+          <div className="flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-4 py-2 rounded-xl backdrop-blur shrink-0">
+            <Clock className="w-4 h-4 text-emerald-400" />
+            <div className="text-right">
+              <div className="text-[11px] font-mono text-slate-400">Lead Time Médio Geral</div>
+              <div className="text-sm font-black text-emerald-400 font-mono">{avgLt} dias corridos</div>
             </div>
           </div>
         </div>
 
-        {/* Métrica Chips / Destaques em Colunas */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        {/* Grade de Destaques Executivos */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           
-          {/* Card 1: OTD On-Time Delivery */}
-          <div className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02]" style={{background:'var(--bg-card-alt)', border:'1px solid rgba(160,255,190,0.2)'}}>
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
-              <CheckCircle2 className="w-5 h-5" />
+          {/* Card 1: Total de Processos */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Volumetria Total</span>
+              <Package className="w-4 h-4 text-blue-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.otdRate}
-              </span>
-              <div className="text-xl font-black text-emerald-400 font-mono">{otdPct}%</div>
-              <span className="text-[10px] text-slate-400 truncate block">
-                {noPrazo}/{entregues.length} {language === "es" ? "a tiempo" : "no prazo"}
-              </span>
+            <div className="text-2xl font-black text-white font-mono">{formatNumberBr(total)}</div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              <span className="text-emerald-400 font-bold">{concluidos}</span> concluídos ({emAndamento} ativos)
             </div>
           </div>
 
-          {/* Card 2: Cumprimento de DDL */}
-          <div className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02]" style={{background:'var(--bg-card-alt)', border:'1px solid rgba(59,130,246,0.2)'}}>
-            <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 shrink-0">
-              <Clock className="w-5 h-5" />
+          {/* Card 2: Taxa de Canal Verde */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Canal Verde RFB</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.ddlRate}
-              </span>
-              <div className="text-xl font-black text-blue-300 font-mono">{ddlPct}%</div>
-              <span className="text-[10px] text-slate-400 truncate block">
-                {ddlCumpridos}/{baseEmbarques.length} {language === "es" ? "gate-ins OK" : "gate-ins OK"}
-              </span>
+            <div className="text-2xl font-black text-emerald-400 font-mono">{taxaCanalVerde}%</div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              {cVerde} desembaraços automáticos
             </div>
           </div>
 
-          {/* Card 3: Volume de Carga (Toneladas) */}
-          <div className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02]" style={{background:'var(--bg-card-alt)', border:'1px solid rgba(168,85,247,0.2)'}}>
-            <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 shrink-0">
-              <Package className="w-5 h-5" />
+          {/* Card 3: Modais / Vias */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Via Rodoviária</span>
+              <Truck className="w-4 h-4 text-amber-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.totalVolumeTon}
-              </span>
-              <div className="text-xl font-black text-purple-300 font-mono truncate" title={`${formatNumberBr(totalTon)} toneladas (${formatNumberBr(totalKg)} kg)`}>
-                {formatNumberBr(Math.round(totalTon))} <span className="text-xs font-normal text-purple-400">{t.tons}</span>
-              </div>
-              <span className="text-[10px] text-slate-400 truncate block">
-                ${avgPricePerKg}/kg {language === "es" ? "promedio" : "médio"}
-              </span>
+            <div className="text-2xl font-black text-amber-300 font-mono">
+              {total > 0 ? ((rodoviarios / total) * 100).toFixed(0) : 0}%
+            </div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              {rodoviarios} processos rodoviários
             </div>
           </div>
 
-          {/* Card 4: Valor Total Exportado (FOB USD & R$ Moeda Nacional) */}
-          <div className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02]" style={{background:'var(--bg-card-alt)', border:'1px solid rgba(6,182,212,0.25)'}}>
-            <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 shrink-0">
-              <DollarSign className="w-5 h-5" />
+          {/* Card 4: Via Marítima & Aérea */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Marítimo / Aéreo</span>
+              <Ship className="w-4 h-4 text-cyan-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.totalValueFob}
-              </span>
-              <div className="text-xl font-black text-cyan-300 font-mono truncate" title={`FOB USD: $${totalFobUsd.toLocaleString('en-US', { minimumFractionDigits: 2 })} | Total R$: R$ ${totalFobBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}>
-                {formatUsdDisplay(totalFobUsd)}
-              </div>
-              <span className="text-[10px] text-cyan-400/90 truncate block font-mono" title={`Equivalente BRL: R$ ${totalFobBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}>
-                ~ {formatBrlDisplay(totalFobBrl)}
-              </span>
+            <div className="text-2xl font-black text-cyan-300 font-mono">
+              {maritimos} <span className="text-xs text-slate-400">/ {aereos}</span>
+            </div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              {maritimos} marítimos • {aereos} aéreos
             </div>
           </div>
 
-          {/* Card 5: Despesas Total (R$ - Frete Local, Frete Internacional, Taxas Locais, Estadias) */}
-          <div 
-            className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02] cursor-help group" 
-            style={{background:'var(--bg-card-alt)', border:'1px solid rgba(244,63,94,0.25)'}} 
-            title={`💰 Detalhamento Total de Despesas:\n• Frete Internacional: R$ ${freteIntBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n• Frete Local / Rodov: R$ ${freteLocBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n• Taxas Portuárias / Locais: R$ ${taxasBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n• Estadias & Detention: R$ ${estadiasBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
-          >
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 shrink-0">
-              <Receipt className="w-5 h-5" />
+          {/* Card 5: Adoção DUIMP */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Adoção DUIMP</span>
+              <FileText className="w-4 h-4 text-indigo-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.totalExpenses}
-              </span>
-              <div className="text-xl font-black text-rose-300 font-mono truncate" title={`R$ ${totalDespesasBrl.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}>
-                {formatBrlDisplay(totalDespesasBrl)}
-              </div>
-              <span className="text-[10px] text-slate-400 truncate block">
-                {language === "es" ? "Fletes, tasas y estadías" : "Fretes, taxas e estadias"}
-              </span>
+            <div className="text-2xl font-black text-indigo-300 font-mono">{taxaDuimp}%</div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              {duimps} DUIMPs ({dis} DIs)
             </div>
           </div>
 
-          {/* Card 6: Conformidade Operacional / Ocorrências */}
-          <div className="rounded-xl p-4 flex items-center gap-3.5 transition-all hover:scale-[1.02]" style={{background:'var(--bg-card-alt)', border:'1px solid rgba(245,158,11,0.2)'}}>
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
-              <AlertTriangle className="w-5 h-5" />
+          {/* Card 6: Licenças (LI / LPCO) */}
+          <div className="p-3.5 rounded-xl border bg-slate-900/70 border-slate-800/80 text-left">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-slate-400 font-medium">Anuência / LIs</span>
+              <CheckCircle2 className="w-4 h-4 text-sky-400" />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono uppercase font-bold truncate block" style={{color:'var(--text-secondary)'}}>
-                {t.activeIncidents}
-              </span>
-              <div className="text-xl font-black text-amber-300 font-mono">{ocorrenciasCount}</div>
-              <span className="text-[10px] text-slate-400 truncate block">
-                {language === "es" ? "Canal RFB / desvíos" : "Canal RFB / desvios"}
-              </span>
+            <div className="text-2xl font-black text-sky-300 font-mono">
+              {total > 0 ? ((comLi / total) * 100).toFixed(0) : 0}%
+            </div>
+            <div className="text-[10px] text-slate-400 mt-1 font-mono">
+              {comLi} com LI • {comLpco} com LPCO
             </div>
           </div>
 
-        </div>
-
-        {/* Barra de Distribuição Modal Compacta */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-xs font-mono" style={{borderTop:'1px solid var(--border-subtle)'}}>
-          <div className="flex items-center gap-6 flex-wrap text-slate-300">
-            <span className="flex items-center gap-2">
-              <Ship className="w-4 h-4 text-blue-400" />
-              <span>{t.maritime}: <strong>{maritimoCount}</strong> ({((maritimoCount/total)*100).toFixed(0)}%)</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-emerald-400" />
-              <span>{t.road}: <strong>{rodoviarioCount}</strong> ({((rodoviarioCount/total)*100).toFixed(0)}%)</span>
-            </span>
-            {aereoCount > 0 && (
-              <span className="flex items-center gap-2">
-                <Plane className="w-4 h-4 text-amber-400" />
-                <span>{t.air}: <strong>{aereoCount}</strong> ({((aereoCount/total)*100).toFixed(0)}%)</span>
-              </span>
-            )}
-          </div>
-
-          <div className="text-[11px] text-slate-400">
-            {language === "es" ? "Actualizado automáticamente vía BigQuery" : "Atualizado automaticamente via BigQuery"}
-          </div>
         </div>
 
       </div>

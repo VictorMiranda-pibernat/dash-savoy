@@ -1,6 +1,6 @@
 {
-  "name": "Lactalis KPI Dashboard",
-  "description": "Dashboard de performance logística e exportação Lactalis do Brasil com métricas de OTD, Lead Time, DDL e FCOMEX",
+  "name": "PMI Foods KPI Dashboard",
+  "description": "Dashboard de performance logística e importação PMI Foods com volumetria, canais RFB, lead time de desembaraço e FCOMEX",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

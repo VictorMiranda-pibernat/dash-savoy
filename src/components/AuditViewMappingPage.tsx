@@ -33,179 +33,201 @@ interface AuditFieldMapping {
 const AUDIT_MAPPINGS: AuditFieldMapping[] = [
   {
     id: "AUD-01",
-    nomeCampoView: "REALIZACAO_EX0050_RECEBIMENTO_NOTA_FISCAL (EX0050)",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Marco Inicial & Agrupamento Mensal",
-    paineisAfetados: ["Gráfico: Embarques por Modal/Mês", "Funil: Lead Time Etapa 1", "Filtro: Mês Emissão", "Tabela de Embarques"],
+    nomeCampoView: "NUMERO",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Chave Primária & Rastreabilidade do Processo",
+    paineisAfetados: ["Tabela Geral de Processos", "Ficha do Processo", "Filtro de Busca Global", "Auditoria de Integridade"],
     relevancia: "Crítica",
-    descricaoRegra: "Evento EX0050 no FComex / Siscomex: Data oficial de recebimento e faturamento da Nota Fiscal na planta Lactalis (Marco Zero do Lead Time).",
-    impactoSeNulo: "Utiliza fallback de DATA_PRODUCAO / PROCESSO_ABERTURA para não perder o processo no dashboard.",
-    exemploDado: "2026-08-15"
+    descricaoRegra: "Código único identificador do processo no FComex Pibernat (ex: SBJI2551852, URGI2657037). O prefixo de 3 a 4 letras define a filial operacional da Pibernat.",
+    impactoSeNulo: "Registro descartado ou marcado como ID inconsistente.",
+    exemploDado: "SBJI2551852"
   },
   {
     id: "AUD-02",
-    nomeCampoView: "PREVISAO_CARREGAMENTO (EX0001)",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Lead Time Etapa 1 e 2 (Coleta / Carregamento)",
-    paineisAfetados: ["Funil: Lead Time Etapas 1 e 2", "Ficha do Processo (Timeline)", "Tabela de Embarques"],
+    nomeCampoView: "REF_PMI",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Referência Comercial & PO do Cliente PMI Foods",
+    paineisAfetados: ["Tabela Geral de Processos", "Ficha do Processo", "Filtro de Busca Global"],
     relevancia: "Crítica",
-    descricaoRegra: "Evento EX0001 no FComex: Data prevista e realizada de carregamento da carga na planta fabril.",
-    impactoSeNulo: "Utiliza REALIZACAO_ST0001_ABERTURA_DE_PROCESSO como fallback operacional.",
-    exemploDado: "2026-08-18"
+    descricaoRegra: "Número do Pedido de Compra (PO) ou referência interna do cliente PMI Foods (ex: PMI873042 - RUNFO). Permite ao cliente cruzar com seu ERP.",
+    impactoSeNulo: "Exibe o próprio número do processo Pibernat como fallback.",
+    exemploDado: "PMI873042 - RUNFO"
   },
   {
     id: "AUD-03",
-    nomeCampoView: "REALIZACAO_EX0010_PARAMETRIZACAO_PROCESSO (EX0010)",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Desembaraço Aduaneiro & Lead Time Etapa 2/3",
-    paineisAfetados: ["Ficha do Processo: Desembaraço (EX0010)", "Funil: Lead Time Etapa 2 e 3", "Auditoria DU-E"],
+    nomeCampoView: "VIA_DE_TRANSPORTE",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Volumetria por Modal / Via de Transporte",
+    paineisAfetados: ["Gráfico: Volumetria Mensal por Via", "Cards de KPIs", "Filtro de Via", "Ficha do Processo"],
     relevancia: "Crítica",
-    descricaoRegra: "Evento EX0010 no FComex: Data de parametrização e desembaraço aduaneiro da DU-E no Siscomex (449 registros preenchidos).",
-    impactoSeNulo: "Se nulo, processo consta como pendente de conferência fiscal/aduaneira.",
-    exemploDado: "2026-08-20"
+    descricaoRegra: "Via de transporte utilizada: RODOVIARIA, MARITIMA, AEREA ou ENTRADA/SAIDA FICTA. Normalizada no front-end para Rodoviário, Marítimo e Aéreo.",
+    impactoSeNulo: "Assume Rodoviário como via predominante de fronteira.",
+    exemploDado: "RODOVIARIA"
   },
   {
     id: "AUD-04",
-    nomeCampoView: "PREVISAO_EMBARQUE / ETD",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Partida Internacional & Lead Time Etapas 3 e 4",
-    paineisAfetados: ["Funil: Lead Time Etapa 3 e 4", "Aging de Documentos (BL/AWB/CRT)", "Tabela de Embarques"],
+    nomeCampoView: "PORTO_FRONTEIRA",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Distribuição Geográfica de Entrada Aduaneira",
+    paineisAfetados: ["Gráfico: Top Portos e Fronteiras", "Filtro de Porto/Fronteira", "Tabela Geral", "Ficha do Processo"],
     relevancia: "Crítica",
-    descricaoRegra: "PREVISAO_EMBARQUE e ETD são o mesmo campo: Data estimada/efetiva de partida do navio, voo ou caminhão internacional.",
-    impactoSeNulo: "Processo permanece como 'Aguardando Embarque' na esteira operacional.",
-    exemploDado: "2026-08-22"
+    descricaoRegra: "Ponto alfandegado de entrada no Brasil (ex: IRF - SÃO BORJA, ALF - URUGUAIANA, ALF - FOZ DO IGUAÇU, CHUÍ, SANTOS, MANAUS).",
+    impactoSeNulo: "Classificado como 'Porto/Fronteira Não Informado'.",
+    exemploDado: "IRF - SÃO BORJA"
   },
   {
     id: "AUD-05",
-    nomeCampoView: "PREVISAO_CHEGADA / ETA",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "OTD (On-Time Delivery %) & Lead Time Etapas 4 e 5",
-    paineisAfetados: ["Card: OTD On-Time %", "Gráfico: Histórico OTD", "Funil: Lead Time Etapa 4 e 5", "Tabela de Embarques"],
-    relevancia: "Crítica",
-    descricaoRegra: "PREVISAO_CHEGADA e ETA são o mesmo campo: Data de chegada no destino internacional comparada com o SLA contratual do cliente.",
-    impactoSeNulo: "Calculado com base no tempo de trânsito padrão do modal (Rodoviário 25d / Marítimo 45d / Aéreo 10d).",
-    exemploDado: "2026-09-08"
+    nomeCampoView: "PRODUTO",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Mix de Mercadorias & Categorização de Carga",
+    paineisAfetados: ["Gráfico: Top Produtos", "Filtro de Produto", "Tabela Geral", "Ficha do Processo"],
+    relevancia: "Alta",
+    descricaoRegra: "Descrição da mercadoria importada pela PMI Foods (ex: LEITE EM PO INTEGRAL, SEBO BOVINO, TAURINA, PICANHA, MIX BOVINO, WHEY PROTEIN).",
+    impactoSeNulo: "Classificado como 'MERCADORIA DIVERSA'.",
+    exemploDado: "LEITE EM PO INTEGRAL"
   },
   {
     id: "AUD-06",
-    nomeCampoView: "DEADLINE_DOCUMENTAL / DEADLINE_VGM",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Cumprimento de DDL / Cut-off Portuário (%)",
-    paineisAfetados: ["Card: Cumprimento DDL", "Banner Executivo", "Ficha do Processo (DDL Status)", "Filtro DDL"],
-    relevancia: "Alta",
-    descricaoRegra: "Data/hora limite do armador/terminal portuário para entrega dos documentos e gate-in da carga (não existe 'deadline carga', usa-se DDL Documental/VGM).",
-    impactoSeNulo: "Nos processos marítimos sem deadline expresso ou modais terrestres, é assumido 'Cumprido'.",
-    exemploDado: "2026-08-19"
+    nomeCampoView: "CANAL",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Taxa de Canal Verde & Desembaraço Aduaneiro",
+    paineisAfetados: ["Card: Taxa Canal Verde", "Gráfico: Distribuição de Canais RFB", "Filtro de Canal", "Ficha do Processo"],
+    relevancia: "Crítica",
+    descricaoRegra: "Parametrização da Receita Federal do Brasil: VERDE (desembaraço automático), AMARELO (exame documental), VERMELHO (exame documental e físico) ou CINZA.",
+    impactoSeNulo: "Verifica campo DI_SITUACAO como fallback; se nulo, marca como 'Não Parametrizado'.",
+    exemploDado: "VERDE"
   },
   {
     id: "AUD-07",
-    nomeCampoView: "MODAL / MODAL_TRANSPORTE",
+    nomeCampoView: "DI_NUMERO",
     tipoDado: "STRING",
-    metricaInfluenciada: "Mix de Modais & Segregação de SLAs",
-    paineisAfetados: ["Gráfico: Embarques por Modal", "Banner Executivo", "Filtro: Modal", "Comparativo Lead Time por Modal"],
-    relevancia: "Crítica",
-    descricaoRegra: "Classificação precisa entre Marítimo (Porto Santos/Rio Grande), Rodoviário (Foz do Iguaçu/Fronteira Mercosul) e Aéreo.",
-    impactoSeNulo: "Dedução automática via prefixo de processo (FZIE = Rodoviário, RGDE/STSE = Marítimo, VCP/GRU = Aéreo).",
-    exemploDado: "Rodoviário"
+    metricaInfluenciada: "Documento de Despacho Aduaneiro",
+    paineisAfetados: ["Tabela de Processos", "Ficha do Processo", "Filtro de Busca"],
+    relevancia: "Alta",
+    descricaoRegra: "Número oficial da Declaração de Importação registrada no Siscomex no padrão AA/NNNNNNN-D (ex: 25/0988986-8).",
+    impactoSeNulo: "Exibe como pendente de registro da DI.",
+    exemploDado: "25/0988986-8"
   },
   {
     id: "AUD-08",
-    nomeCampoView: "CANAL & DUE_SITUACAO",
+    nomeCampoView: "DI_DUIMP",
     tipoDado: "STRING",
-    metricaInfluenciada: "Parametrização RFB & Taxa de Ocorrências",
-    paineisAfetados: ["Aba: Ocorrências & Avarias", "Card: Ocorrências %", "Ficha do Processo (Canal Siscomex)"],
+    metricaInfluenciada: "Índice de Adoção da Nova DUIMP",
+    paineisAfetados: ["Card: Adoção DUIMP", "Filtro de Tipo de Documento", "Tabela de Processos"],
     relevancia: "Alta",
-    descricaoRegra: "Canal da Receita Federal (Verde: liberação automática; Laranja: conferência documental; Vermelho: conferência física) e situação DU-E.",
-    impactoSeNulo: "Considera canal normal / regular.",
-    exemploDado: "LARANJA"
+    descricaoRegra: "Diferencia o modelo legado de DI (Declaração de Importação) da nova DUIMP (Declaração Única de Importação do Portal Único Siscomex).",
+    impactoSeNulo: "Assume modelo tradicional 'DI'.",
+    exemploDado: "DI"
   },
   {
     id: "AUD-09",
-    nomeCampoView: "PLANTA_EXPORTADORA / CLIENTE_FAT_CNPJ",
+    nomeCampoView: "CONHECIMENTO",
     tipoDado: "STRING",
-    metricaInfluenciada: "Ranking de Volume por Planta & Filtro",
-    paineisAfetados: ["Gráfico: Volume por Planta (Ton)", "Filtro: Planta Lactalis", "Ficha do Processo"],
+    metricaInfluenciada: "Documentação de Transporte Internacional",
+    paineisAfetados: ["Tabela de Processos", "Ficha do Processo", "Filtro de Busca"],
     relevancia: "Alta",
-    descricaoRegra: "Mapeamento das plantas Lactalis (Teutônia-RS, Sete Lagoas-MG, Pará de Minas-MG, Ijuí-RS, Carambeí-PR, Santa Rosa-RS, Araras-SP, etc.).",
-    impactoSeNulo: "Agrupado em 'Planta Não Identificada'.",
-    exemploDado: "Teutônia (RS)"
+    descricaoRegra: "Número do documento de transporte: CRT (Rodoviário), BL (Marítimo) ou AWB (Aéreo).",
+    impactoSeNulo: "Identifica documento pendente de inserção.",
+    exemploDado: "001AR428400520"
   },
   {
     id: "AUD-10",
-    nomeCampoView: "PESO_LIQUIDO / PESO_LIQUIDO_PLANILHA",
-    tipoDado: "FLOAT64 / NUMERIC",
-    metricaInfluenciada: "Volumetria Total em Toneladas",
-    paineisAfetados: ["Card: Volume (Ton)", "Gráfico: Volume por Planta", "Ranking por País", "Tabela de Embarques"],
-    relevancia: "Alta",
-    descricaoRegra: "Soma de peso líquido convertida para Toneladas (/1000).",
-    impactoSeNulo: "Considera peso zero no cálculo de tonelagem total.",
-    exemploDado: "22176.0"
+    nomeCampoView: "FABRICANTE",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Rastreabilidade de Fornecedores Internacionais",
+    paineisAfetados: ["Gráfico: Top Fabricantes", "Filtro de Fabricante", "Ficha do Processo"],
+    relevancia: "Média",
+    descricaoRegra: "Razão social da planta ou produtor fabricante no exterior (ex: FRIGORÍFICO LAS PIEDRAS, CONAPROLE, LA HOLANDA).",
+    impactoSeNulo: "Exibe 'Fabricante Não Informado'.",
+    exemploDado: "FRIGORÍFICO LAS PIEDRAS S.A."
   },
   {
     id: "AUD-11",
-    nomeCampoView: "VALOR_USD / VMLE / VMCV",
-    tipoDado: "FLOAT64 / NUMERIC",
-    metricaInfluenciada: "Volumetria Financeira Exportada",
-    paineisAfetados: ["Card: Valor FOB (USD)", "Ficha do Processo", "Tabela de Embarques"],
+    nomeCampoView: "LI_NUMERO",
+    tipoDado: "STRING",
+    metricaInfluenciada: "Controle de Licenciamento de Importação",
+    paineisAfetados: ["Indicadores de Anuência", "Ficha do Processo"],
     relevancia: "Média",
-    descricaoRegra: "Valor FOB comercial da carga em dólares para análise financeira de exportação.",
-    impactoSeNulo: "Considera $0 no montante financeiro total do período.",
-    exemploDado: "125213.76"
+    descricaoRegra: "Número da Licença de Importação (LI) prévia exigida por órgãos como MAPA, ANVISA ou DECEX.",
+    impactoSeNulo: "Dispensada ou sem exigência de LI prévia.",
+    exemploDado: "25/1679723-2"
   },
   {
     id: "AUD-12",
-    nomeCampoView: "PRODUTO / RESUMO_MERCADORIA",
+    nomeCampoView: "LPCO_NUMERO",
     tipoDado: "STRING",
-    metricaInfluenciada: "Segmentação por Linha Láctea & Filtro",
-    paineisAfetados: ["Filtro: Produto / SKU", "Tabela de Embarques", "Ficha do Processo"],
+    metricaInfluenciada: "Módulo LPCO no Portal Único",
+    paineisAfetados: ["Indicadores de Anuência", "Ficha do Processo"],
     relevancia: "Média",
-    descricaoRegra: "Identifica a mercadoria láctea (Manteiga, Leite Condensado, Creme de Leite, Nutrilac, Queijos) e código SKU.",
-    impactoSeNulo: "Exibido como 'Lácteo Diverso'.",
-    exemploDado: "MANTEIGA"
+    descricaoRegra: "Identificador de Licenças, Permissões, Certificados e Outros no Portal Único Siscomex.",
+    impactoSeNulo: "Operação sem exigência de LPCO.",
+    exemploDado: "LPCO-26-0042"
   },
   {
     id: "AUD-13",
-    nomeCampoView: "PAIS / CLIENTE / IMPORTADOR_NOME",
-    tipoDado: "STRING",
-    metricaInfluenciada: "Ranking por País & Filtros Geográficos",
-    paineisAfetados: ["Gráfico: Top Destinos & OTD", "Filtro: País Destino", "Tabela de Embarques"],
-    relevancia: "Alta",
-    descricaoRegra: "Importador comprador e país final para cálculo de OTD regional e volumetria internacional.",
-    impactoSeNulo: "Dedução automática via cliente/porto de destino.",
-    exemploDado: "Uruguai - Parmalat Uruguay S.R.L."
+    nomeCampoView: "IM0013_DATA_EMBARQUE",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 1: Partida / Embarque Internacional",
+    paineisAfetados: ["Lead Time Trânsito", "Timeline da Ficha", "Volumetria Mensal"],
+    relevancia: "Crítica",
+    descricaoRegra: "Evento IM0013 no FComex: Data e hora de embarque da carga no exterior (ETD efetivo).",
+    impactoSeNulo: "Utiliza data de chegada como ponto de partida da trilha.",
+    exemploDado: "2026-05-03 08:11:00"
   },
   {
     id: "AUD-14",
-    nomeCampoView: "TOTAL_DESPESAS / DESPESAS_TOTAIS_BRL (Fretes, Taxas, Estadias)",
-    tipoDado: "FLOAT64 / NUMERIC",
-    metricaInfluenciada: "Quadro de Despesas Total & Detalhamento por Modal",
-    paineisAfetados: ["Banner Executivo: Despesas Total", "Detalhamento de Fretes e Taxas", "Ficha do Processo", "Tabela de Embarques"],
-    relevancia: "Alta",
-    descricaoRegra: "Consolidação de todas as despesas do embarque (Frete Local/Rodoviário, Frete Internacional Marítimo/Aéreo, Taxas Portuárias/Locais, THC, Estadias/Demurrage/Detention). O sistema realiza JOIN com fcomex_exportacao.despesas e está 100% preparado para os novos campos diretos da view.",
-    impactoSeNulo: "Se nulo, exibe R$ 0,00 ou calcula a partir dos lançamentos da tabela fcomex_exportacao.despesas.",
-    exemploDado: "25986.69"
+    nomeCampoView: "IM0015_DATA_CHEGADA",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 2: Chegada no Porto / Fronteira",
+    paineisAfetados: ["Lead Time Trânsito", "Lead Time Registro", "Timeline da Ficha"],
+    relevancia: "Crítica",
+    descricaoRegra: "Evento IM0015 no FComex: Data e hora em que a carga atracou no porto ou ingressou na fronteira aduaneira.",
+    impactoSeNulo: "Processo considerado em trânsito internacional.",
+    exemploDado: "2026-05-03 08:11:00"
   },
   {
     id: "AUD-15",
-    nomeCampoView: "DATA DE CORTE OFICIAL (Desde 01/05/2026)",
-    tipoDado: "DATE / TIMESTAMP",
-    metricaInfluenciada: "Filtro de Governança & Histórico de Controle Ativo",
-    paineisAfetados: ["Todos os Painéis do Dashboard", "Banner Executivo", "Métricas de OTD e SLA", "Tabela de Embarques"],
+    nomeCampoView: "IM0023_REGISTRO_DA_DI",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 3: Registro da DI / DUIMP no Siscomex",
+    paineisAfetados: ["Lead Time Desembaraço", "Timeline da Ficha", "Status do Processo"],
     relevancia: "Crítica",
-    descricaoRegra: "Filtro estrito de corte que restringe os processos aos iniciados a partir de 01/05/2026 (COALESCE de data_abertura, PROCESSO_ABERTURA, REALIZACAO_ST0001, EX0050, PREVISAO_CARREGAMENTO >= '2026-05-01'), eliminando dados históricos de 2025 e início de 2026 anteriores ao controle de SLA.",
-    impactoSeNulo: "Processos sem data definida são mantidos se possuírem numeração de 2026 em diante.",
-    exemploDado: "2026-05-01"
+    descricaoRegra: "Evento IM0023 no FComex: Momento em que a DI foi numerada e transmitida à Receita Federal para parametrização.",
+    impactoSeNulo: "Processo aguardando registro aduaneiro.",
+    exemploDado: "2026-05-06 13:52:48"
   },
   {
     id: "AUD-16",
-    nomeCampoView: "AREA",
-    tipoDado: "STRING",
-    metricaInfluenciada: "Nenhuma (Campo Informativo)",
-    paineisAfetados: ["Desconsiderado"],
-    relevancia: "Média",
-    descricaoRegra: "Campo legado da tabela FComex que não é utilizado nas regras de negócio e dashboards da Lactalis.",
-    impactoSeNulo: "Sem impacto no dashboard.",
-    exemploDado: "nan"
+    nomeCampoView: "IM0028_PROCESSO_DESEMBARACADO",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 4: Desembaraço Aduaneiro Concedido",
+    paineisAfetados: ["Lead Time Desembaraço", "Status Liberado", "Timeline da Ficha"],
+    relevancia: "Crítica",
+    descricaoRegra: "Evento IM0028 no FComex: Conclusão do despacho aduaneiro pela Receita Federal (concessão de desembaraço).",
+    impactoSeNulo: "Processo em análise na conferência aduaneira.",
+    exemploDado: "2026-05-08 14:24:44"
+  },
+  {
+    id: "AUD-17",
+    nomeCampoView: "IM0034_LIBERACAO_DA_MERCADORIA",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 5: Liberação de Órgãos Anuentes",
+    paineisAfetados: ["Lead Time Liberação", "Timeline da Ficha"],
+    relevancia: "Alta",
+    descricaoRegra: "Evento IM0034 no FComex: Emissão do Termo de Liberação pelos órgãos anuentes (MAPA, etc.) autorizando entrega.",
+    impactoSeNulo: "Utiliza desembaraço como referência de liberação.",
+    exemploDado: "2026-05-08 18:40:00"
+  },
+  {
+    id: "AUD-18",
+    nomeCampoView: "IM0036_SAIDA_RECINTO_ALFANDEGA",
+    tipoDado: "TIMESTAMP",
+    metricaInfluenciada: "Marco 6: Conclusão e Saída do Recinto",
+    paineisAfetados: ["Lead Time Total de Ciclo", "Status Concluído", "Timeline da Ficha"],
+    relevancia: "Crítica",
+    descricaoRegra: "Evento IM0036 no FComex: Carregamento no veículo de entrega e saída física da mercadoria do terminal/recinto.",
+    impactoSeNulo: "Processo aguardando carregamento ou saída do recinto.",
+    exemploDado: "2026-05-08 19:00:00"
   }
 ];
 
@@ -216,238 +238,138 @@ interface AuditViewMappingPageProps {
 
 export function AuditViewMappingPage({ onBack, language = "pt" }: AuditViewMappingPageProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [relevanciaFiltro, setRelevanciaFiltro] = useState<string>("ALL");
-  const [painelFiltro, setPainelFiltro] = useState<string>("ALL");
-  const isEs = language === "es";
+  const [selectedRelevance, setSelectedRelevance] = useState<string>("TODAS");
 
-  const listaPaineis = [
-    "ALL",
-    "Card: OTD On-Time %",
-    "Card: Cumprimento DDL",
-    "Card: Volume (Ton)",
-    "Gráfico: Embarques por Modal",
-    "Funil: Lead Time",
-    "Aba: Aging de Documentos",
-    "Aba: Ocorrências & Avarias",
-    "Tabela de Embarques"
-  ];
-
-  const filtrados = AUDIT_MAPPINGS.filter(m => {
+  const filteredMappings = AUDIT_MAPPINGS.filter(m => {
     const matchesSearch = 
       m.nomeCampoView.toLowerCase().includes(searchTerm.toLowerCase()) ||
       m.metricaInfluenciada.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.descricaoRegra.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.impactoSeNulo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      m.paineisAfetados.some(p => p.toLowerCase().includes(searchTerm.toLowerCase()));
-
-    const matchesRelevancia = relevanciaFiltro === "ALL" || m.relevancia === relevanciaFiltro;
-    const matchesPainel = painelFiltro === "ALL" || m.paineisAfetados.some(p => p.toLowerCase().includes(painelFiltro.toLowerCase().replace("card: ", "").replace("gráfico: ", "").replace("aba: ", "")));
-
-    return matchesSearch && matchesRelevancia && matchesPainel;
+      m.descricaoRegra.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesRelevance = selectedRelevance === "TODAS" || m.relevancia === selectedRelevance;
+    return matchesSearch && matchesRelevance;
   });
 
-  const handleExportAuditCsv = () => {
-    const headers = isEs ? [
-      "ID",
-      "Nombre del Campo en la View",
-      "Tipo de Dato",
-      "Relevancia",
-      "Métrica Influenciada",
-      "Paneles / Gráficos Afectados",
-      "Regla de Negocio",
-      "Impacto si está NULO",
-      "Ejemplo de Dato"
-    ] : [
-      "ID",
-      "Nome do Campo na View",
-      "Tipo de Dado",
-      "Relevância",
-      "Métrica Influenciada",
-      "Painéis / Gráficos Afetados",
-      "Regra de Negócio",
-      "Impacto se Estiver Nulo",
-      "Exemplo de Dado"
-    ];
-
-    const rows = filtrados.map(m => [
-      `"${m.id}"`,
-      `"${m.nomeCampoView}"`,
-      `"${m.tipoDado}"`,
-      `"${m.relevancia}"`,
-      `"${m.metricaInfluenciada}"`,
-      `"${m.paineisAfetados.join(' | ')}"`,
-      `"${m.descricaoRegra}"`,
-      `"${m.impactoSeNulo}"`,
-      `"${m.exemploDado}"`
-    ]);
-
-    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(";"), ...rows.map(e => e.join(";"))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Matriz_Auditoria_View_BigQuery_Lactalis_${new Date().toISOString().substring(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6" style={{borderBottom:'1px solid var(--border-base)'}}>
+    <div className="space-y-6 animate-fadeIn font-sans pb-12">
+      {/* Topo com botão voltar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <button
+          <button 
             onClick={onBack}
-            className="p-2.5 rounded-xl border hover:scale-105 transition-all flex items-center gap-2 text-xs font-mono font-bold"
-            style={{background:'var(--bg-card)', borderColor:'var(--border-base)', color:'var(--text-primary)'}}
+            className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-blue-500 transition-all shadow-sm"
           >
-            <ArrowLeft className="w-4 h-4 text-blue-400" /> {isEs ? "Volver al Dashboard" : "Voltar ao Dashboard"}
+            <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-2.5 py-0.5 rounded border border-emerald-800/50 flex items-center gap-1">
-                <Database className="w-3 h-3 text-emerald-400" /> {isEs ? "Matriz de Auditoría y Linaje de Datos" : "Matriz de Auditoria & Linhagem de Dados"}
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800/60">
+                Auditoria de Dados & Dicionário de Campos
+              </span>
+              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 font-bold">
+                PMI_FCOMEX_IMPO
               </span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight mt-1" style={{color:'var(--text-heading)'}}>
-              {isEs 
-                ? "Mapeo de Campos de la View BigQuery $\\rightarrow$ Métricas y Paneles" 
-                : "Mapeamento de Campos da View BigQuery $\\rightarrow$ Métricas & Painéis"}
+            <h1 className="text-2xl font-black text-white mt-1">
+              Mapeamento de Campos BigQuery x Regras de KPIs
             </h1>
+            <p className="text-xs text-slate-400">
+              Tabela de Origem: <code className="text-blue-300 font-mono">warehouse-pibernat.Clientes_impo.PMI_FCOMEX_IMPO</code> (2.319 processos mapeados)
+            </p>
           </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleExportAuditCsv}
-            className="px-3.5 py-2 rounded-xl text-xs font-mono font-bold border flex items-center gap-2 transition-all shadow-sm bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400"
-          >
-            <Download className="w-4 h-4" /> {isEs ? "Exportar Matriz de Auditoría" : "Exportar Matriz de Auditoria"}
-          </button>
-        </div>
       </div>
 
-      {/* Banner Informativo */}
-      <div className="rounded-2xl p-4 border bg-blue-950/30 border-blue-800/40 text-xs font-mono flex items-start gap-3">
-        <Info className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="font-bold text-white">
-            {isEs 
-              ? "Guía de Auditoría para Ingeniería de Datos y Conexión de la View BigQuery" 
-              : "Guia de Auditoria para Engenharia de Dados & Conexão da View BigQuery"}
-          </p>
-          <p className="text-slate-300 font-sans text-xs">
-            {isEs 
-              ? "Esta matriz detalla exactamente cómo cada columna física de la View en BigQuery alimenta los indicadores de OTD, DDL, Lead Time, Aging e Incidencias, además del impacto inmediato si el campo está nulo o inconsistente."
-              : "Esta matriz detalha exatamente como cada coluna física da View no BigQuery alimenta os indicadores de OTD, DDL, Lead Time, Aging e Ocorrências, além do impacto imediato nos gráficos caso o campo esteja nulo ou inconsistente."}
-          </p>
-        </div>
-      </div>
-
-      {/* Barra de Busca e Filtros */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
+      {/* Barra de Filtros da Auditoria */}
+      <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <input 
             type="text"
-            placeholder="Buscar por nome do campo na view, métrica, painel ou impacto..."
             value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border text-xs font-mono focus:outline-none focus:border-blue-500"
-            style={{background:'var(--bg-card)', borderColor:'var(--border-base)', color:'var(--text-primary)'}}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Filtrar campos ou métricas..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-blue-500"
           />
         </div>
 
-        {/* Filtro de Relevância */}
         <div className="flex items-center gap-2">
-          {["ALL", "Crítica", "Alta", "Média"].map(rel => (
+          <span className="text-xs font-mono text-slate-400">Relevância:</span>
+          {["TODAS", "Crítica", "Alta", "Média"].map(rel => (
             <button
               key={rel}
-              onClick={() => setRelevanciaFiltro(rel)}
-              className={`px-3 py-2 rounded-xl text-xs font-mono font-bold border transition-all ${
-                relevanciaFiltro === rel
-                  ? "bg-blue-600 text-white border-blue-500 shadow-md"
-                  : "bg-slate-900/60 text-slate-400 border-slate-800 hover:text-white"
+              onClick={() => setSelectedRelevance(rel)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                selectedRelevance === rel 
+                  ? "bg-blue-600 text-white shadow-md shadow-blue-600/30"
+                  : "bg-slate-950 text-slate-400 hover:text-white border border-slate-800"
               }`}
             >
-              {rel === "ALL" ? "Todas Relevâncias" : rel}
+              {rel}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Tabela da Matriz de Auditoria */}
-      <div className="rounded-2xl border overflow-hidden shadow-xl" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono">
-            <thead>
-              <tr className="border-b text-slate-400 text-[10px] uppercase font-bold tracking-wider" style={{background:'var(--bg-card-alt)', borderColor:'var(--border-base)'}}>
-                <th className="py-3 px-4">Campo na View BigQuery</th>
-                <th className="py-3 px-4">Tipo</th>
-                <th className="py-3 px-4">Relevância</th>
-                <th className="py-3 px-4">Métrica Influenciada</th>
-                <th className="py-3 px-4">Painéis & Gráficos Afetados</th>
-                <th className="py-3 px-4">Regra de Cálculo / Associação</th>
-                <th className="py-3 px-4">Impacto se Estiver NULO</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{borderColor:'var(--border-subtle)'}}>
-              {filtrados.map(m => (
-                <tr key={m.id} className="hover:bg-blue-950/20 transition-colors">
-                  {/* Nome do Campo na View */}
-                  <td className="py-3.5 px-4 font-bold text-cyan-300 whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <Database className="w-3.5 h-3.5 text-cyan-400" />
-                      <span className="font-mono">{m.nomeCampoView}</span>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block font-normal mt-0.5 font-sans">Ex: {m.exemploDado}</span>
-                  </td>
+      {/* Lista de Campos Mapeados */}
+      <div className="space-y-3">
+        {filteredMappings.map((m) => (
+          <div 
+            key={m.id}
+            className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 transition-all space-y-3"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800/60">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-xs font-black text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-900">
+                  {m.id}
+                </span>
+                <span className="font-mono text-sm font-bold text-white">
+                  {m.nomeCampoView}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400 px-2 py-0.5 rounded bg-slate-800">
+                  {m.tipoDado}
+                </span>
+              </div>
 
-                  {/* Tipo */}
-                  <td className="py-3.5 px-4 text-slate-400 text-[11px] whitespace-nowrap">{m.tipoDado}</td>
+              <div className="flex items-center gap-2">
+                <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded border ${
+                  m.relevancia === "Crítica" ? "bg-rose-950 text-rose-300 border-rose-800/60" :
+                  m.relevancia === "Alta" ? "bg-amber-950 text-amber-300 border-amber-800/60" :
+                  "bg-slate-800 text-slate-300 border-slate-700"
+                }`}>
+                  Relevância {m.relevancia}
+                </span>
+              </div>
+            </div>
 
-                  {/* Relevância */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      m.relevancia === 'Crítica' ? 'bg-rose-950 text-rose-300 border-rose-800' :
-                      m.relevancia === 'Alta' ? 'bg-amber-950 text-amber-300 border-amber-800' :
-                      'bg-blue-950 text-blue-300 border-blue-800'
-                    }`}>
-                      {m.relevancia}
-                    </span>
-                  </td>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div>
+                <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">Métrica & Regra Operacional:</span>
+                <p className="text-slate-200 font-medium leading-relaxed">{m.descricaoRegra}</p>
+                <div className="mt-2 text-[11px] font-mono text-cyan-300">
+                  Métrica Influenciada: <strong>{m.metricaInfluenciada}</strong>
+                </div>
+              </div>
 
-                  {/* Métrica Influenciada */}
-                  <td className="py-3.5 px-4 font-bold text-white max-w-xs">{m.metricaInfluenciada}</td>
-
-                  {/* Painéis Afetados */}
-                  <td className="py-3.5 px-4 max-w-xs">
-                    <div className="flex flex-wrap gap-1">
-                      {m.paineisAfetados.map((p, idx) => (
-                        <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 border border-slate-700">
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-
-                  {/* Regra de Negócio */}
-                  <td className="py-3.5 px-4 text-slate-300 max-w-sm font-sans text-xs leading-relaxed">
-                    {m.descricaoRegra}
-                  </td>
-
-                  {/* Impacto se Nulo */}
-                  <td className="py-3.5 px-4 text-amber-300 max-w-xs font-sans text-xs leading-relaxed">
-                    <div className="flex items-start gap-1.5">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                      <span>{m.impactoSeNulo}</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              <div className="space-y-1.5">
+                <div>
+                  <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">Tratamento de Exceção (Se Nulo):</span>
+                  <p className="text-slate-400 text-xs italic">{m.impactoSeNulo}</p>
+                </div>
+                <div className="pt-1">
+                  <span className="text-[11px] font-mono text-slate-400 uppercase block mb-1">Paineis Afetados:</span>
+                  <div className="flex flex-wrap gap-1">
+                    {m.paineisAfetados.map((p, i) => (
+                      <span key={i} className="px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800 text-[10px] font-mono">
+                        {p}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
