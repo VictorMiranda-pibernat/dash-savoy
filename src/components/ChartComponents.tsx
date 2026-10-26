@@ -154,16 +154,21 @@ export function formatPortoChartLabel(name: string): string {
     .replace(/^ALF\s*/i, "")
     .trim();
 
-  // Adicionar UF conhecida se não estiver presente
-  if (/SÃO BORJA|SAO BORJA/i.test(clean) && !clean.includes("(")) clean = "São Borja (RS)";
-  else if (/URUGUAIANA/i.test(clean) && !clean.includes("(")) clean = "Uruguaiana (RS)";
-  else if (/FOZ DO IGUAÇU|FOZ DO IGUACU/i.test(clean) && !clean.includes("(")) clean = "Foz do Iguaçu (PR)";
-  else if (/CHUÍ|CHUI/i.test(clean) && !clean.includes("(")) clean = "Chuí (RS)";
-  else if (/SANTOS/i.test(clean) && !clean.includes("(")) clean = "Santos (SP)";
-  else if (/MANAUS/i.test(clean) && !clean.includes("(")) clean = "Manaus (AM)";
-  else if (/DIONÍSIO|DIONISIO/i.test(clean) && !clean.includes("(")) clean = "Dionísio Cerq. (SC)";
-  else if (/SANTANA DO LIVRAMENTO/i.test(clean) && !clean.includes("(")) clean = "Santana Livram. (RS)";
-  else if (/SÃO FRANCISCO|SAO FRANCISCO/i.test(clean) && !clean.includes("(")) clean = "São Fco. Sul (SC)";
+  // Mapeamentos limpos e elegantes com UF
+  if (/AEROPORTO DE GUARULHOS|GUARULHOS/i.test(clean)) return "Guarulhos (SP)";
+  if (/AEROPORTO DE VIRACOPOS|VIRACOPOS/i.test(clean)) return "Viracopos (SP)";
+  if (/SÃO BORJA|SAO BORJA/i.test(clean)) return "São Borja (RS)";
+  if (/URUGUAIANA/i.test(clean)) return "Uruguaiana (RS)";
+  if (/FOZ DO IGUAÇU|FOZ DO IGUACU/i.test(clean)) return "Foz do Iguaçu (PR)";
+  if (/CHUÍ|CHUI/i.test(clean)) return "Chuí (RS)";
+  if (/SANTOS/i.test(clean)) return "Santos (SP)";
+  if (/MANAUS/i.test(clean)) return "Manaus (AM)";
+  if (/DIONÍSIO|DIONISIO/i.test(clean)) return "Dionísio Cerqueira (SC)";
+  if (/SANTANA DO LIVRAMENTO/i.test(clean)) return "Santana do Livramento (RS)";
+  if (/SÃO FRANCISCO|SAO FRANCISCO/i.test(clean)) return "São Francisco do Sul (SC)";
+  if (/ITAJAÍ|ITAJAI/i.test(clean)) return "Itajaí (SC)";
+  if (/PARANAGUÁ|PARANAGUA/i.test(clean)) return "Paranaguá (PR)";
+  if (/RIO GRANDE/i.test(clean)) return "Rio Grande (RS)";
 
   return clean;
 }
@@ -171,16 +176,32 @@ export function formatPortoChartLabel(name: string): string {
 // Formatador elegante de nomes de Produtos para eixos de gráficos
 export function formatProdutoChartLabel(name: string): string {
   if (!name) return "Outros";
-  let clean = name
+  let clean = name.trim();
+
+  // Tratamentos específicos para termos comuns da PMI Foods
+  if (/CORA[ÇC][AÃ]O|CORA/i.test(clean) && /FRANGO/i.test(clean)) return "Coração de Frango";
+  if (/LEITE EM P[OÓ]/i.test(clean) && /INTEGRAL/i.test(clean)) return "Leite em Pó Integral";
+  if (/LEITE EM P[OÓ]/i.test(clean) && /DESNAT/i.test(clean)) return "Leite em Pó Desnatado";
+  if (/SEBO BOVINO/i.test(clean)) return "Sebo Bovino";
+  if (/WHEY PROTEIN/i.test(clean)) return "Whey Protein";
+  if (/MANTEIGA/i.test(clean)) return "Manteiga em Bloco";
+  if (/GORDURA ANIMAL/i.test(clean)) return "Gordura Animal";
+  if (/COSTELA BOVINA/i.test(clean)) return "Costela Bovina";
+  if (/MIX BOVINO/i.test(clean)) return "Mix Bovino";
+  if (/PICANHA/i.test(clean)) return "Picanha";
+  if (/ALCATRA/i.test(clean)) return "Alcatra";
+  if (/TAURINA/i.test(clean)) return "Taurina";
+
+  clean = clean
     .toLowerCase()
     .replace(/\b\w/g, char => char.toUpperCase())
-    .replace(/De /g, "de ")
-    .replace(/Do /g, "do ")
-    .replace(/Da /g, "da ")
-    .replace(/Em /g, "em ")
-    .replace(/E /g, "e ")
+    .replace(/ De /g, " de ")
+    .replace(/ Do /g, " do ")
+    .replace(/ Da /g, " da ")
+    .replace(/ Em /g, " em ")
+    .replace(/ E /g, " e ")
     .trim();
 
-  if (clean.length > 24) clean = clean.slice(0, 22) + "...";
+  if (clean.length > 28) clean = clean.slice(0, 26) + "...";
   return clean;
 }

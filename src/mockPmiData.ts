@@ -41,13 +41,49 @@ const FABRICANTES = [
   "ARREBEEF S.A."
 ];
 
-export function generateMockPmiData(count = 120): PmiDashboardData {
+const PRODUTOS_PESOS = [
+  { nome: "LEITE EM PÓ INTEGRAL", peso: 36 },
+  { nome: "LEITE EM PÓ DESNATADO", peso: 25 },
+  { nome: "SEBO BOVINO", peso: 16 },
+  { nome: "TAURINA", peso: 8 },
+  { nome: "MIX BOVINO", peso: 5 },
+  { nome: "CORAÇÃO DE FRANGO", peso: 4 },
+  { nome: "WHEY PROTEIN", peso: 3 },
+  { nome: "PICANHA", peso: 2 },
+  { nome: "MANTEIGA EM BLOCO", peso: 1 }
+];
+
+function pickWeightedPorto(idx: number) {
+  const roll = idx % 100;
+  if (roll < 38) return PORTOS_FRONTEIRAS[0]; // São Borja
+  if (roll < 66) return PORTOS_FRONTEIRAS[1]; // Uruguaiana
+  if (roll < 82) return PORTOS_FRONTEIRAS[2]; // Foz do Iguaçu
+  if (roll < 90) return PORTOS_FRONTEIRAS[3]; // Chuí
+  if (roll < 95) return PORTOS_FRONTEIRAS[4]; // Santana do Livramento
+  if (roll < 98) return PORTOS_FRONTEIRAS[5]; // Santos
+  return PORTOS_FRONTEIRAS[idx % PORTOS_FRONTEIRAS.length];
+}
+
+function pickWeightedProduto(idx: number): string {
+  const roll = idx % 100;
+  if (roll < 36) return PRODUTOS_PESOS[0].nome;
+  if (roll < 61) return PRODUTOS_PESOS[1].nome;
+  if (roll < 77) return PRODUTOS_PESOS[2].nome;
+  if (roll < 85) return PRODUTOS_PESOS[3].nome;
+  if (roll < 90) return PRODUTOS_PESOS[4].nome;
+  if (roll < 94) return PRODUTOS_PESOS[5].nome;
+  if (roll < 97) return PRODUTOS_PESOS[6].nome;
+  if (roll < 99) return PRODUTOS_PESOS[7].nome;
+  return PRODUTOS_PESOS[8].nome;
+}
+
+export function generateMockPmiData(count = 2324): PmiDashboardData {
   const processos: PmiProcessItem[] = [];
   const baseYear = 2026;
 
   for (let i = 0; i < count; i++) {
-    const portoObj = PORTOS_FRONTEIRAS[i % PORTOS_FRONTEIRAS.length];
-    const produto = PRODUTOS_PMI[i % PRODUTOS_PMI.length];
+    const portoObj = pickWeightedPorto(i);
+    const produto = pickWeightedProduto(i);
     const fabricante = FABRICANTES[i % FABRICANTES.length];
     
     // Mês entre 01 e 10 de 2026

@@ -1332,21 +1332,36 @@ export function Dashboard({
                         <BarChart
                           data={topPortosFormatted}
                           layout="vertical"
-                          margin={{ top: 5, right: 45, left: 15, bottom: 5 }}
+                          margin={{ top: 5, right: 55, left: 10, bottom: 5 }}
                         >
                           <ChartGradients />
-                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
-                          <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.3} />
+                          <XAxis 
+                            type="number" 
+                            stroke="#64748b" 
+                            tick={{ fontSize: 10, fill: "#94a3b8" }} 
+                            tickLine={false} 
+                            axisLine={false}
+                            domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.15)]}
+                          />
                           <YAxis 
                             type="category" 
                             dataKey="nomeFormatado" 
-                            stroke="#94a3b8" 
-                            tick={{ fontSize: 11, fontWeight: 600 }} 
-                            width={135} 
+                            stroke="#64748b" 
+                            tick={{ fontSize: 11, fontWeight: 500, fill: "#cbd5e1" }} 
+                            tickLine={false}
+                            axisLine={false}
+                            width={180} 
                           />
                           <Tooltip content={<CustomRankingTooltip />} />
-                          <Bar dataKey="quantidade" name="Processos" fill="url(#gradPortos)" radius={[0, 8, 8, 0]}>
-                            <LabelList dataKey="quantidade" position="right" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
+                          <Bar 
+                            dataKey="quantidade" 
+                            name="Processos" 
+                            fill="url(#gradPortos)" 
+                            radius={[0, 8, 8, 0]}
+                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: [0, 8, 8, 0] }}
+                          >
+                            <LabelList dataKey="quantidade" position="right" fill="#e2e8f0" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
@@ -1370,21 +1385,36 @@ export function Dashboard({
                         <BarChart
                           data={topProdutosFormatted}
                           layout="vertical"
-                          margin={{ top: 5, right: 45, left: 15, bottom: 5 }}
+                          margin={{ top: 5, right: 55, left: 10, bottom: 5 }}
                         >
                           <ChartGradients />
-                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.35} />
-                          <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} opacity={0.3} />
+                          <XAxis 
+                            type="number" 
+                            stroke="#64748b" 
+                            tick={{ fontSize: 10, fill: "#94a3b8" }} 
+                            tickLine={false} 
+                            axisLine={false}
+                            domain={[0, (dataMax: number) => Math.ceil(dataMax * 1.15)]}
+                          />
                           <YAxis 
                             type="category" 
                             dataKey="nomeFormatado" 
-                            stroke="#94a3b8" 
-                            tick={{ fontSize: 11, fontWeight: 600 }} 
-                            width={145} 
+                            stroke="#64748b" 
+                            tick={{ fontSize: 11, fontWeight: 500, fill: "#cbd5e1" }} 
+                            tickLine={false}
+                            axisLine={false}
+                            width={180} 
                           />
                           <Tooltip content={<CustomRankingTooltip />} />
-                          <Bar dataKey="quantidade" name="Processos" fill="url(#gradProdutos)" radius={[0, 8, 8, 0]}>
-                            <LabelList dataKey="quantidade" position="right" fill="#cbd5e1" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
+                          <Bar 
+                            dataKey="quantidade" 
+                            name="Processos" 
+                            fill="url(#gradProdutos)" 
+                            radius={[0, 8, 8, 0]}
+                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: [0, 8, 8, 0] }}
+                          >
+                            <LabelList dataKey="quantidade" position="right" fill="#e2e8f0" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>

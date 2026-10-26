@@ -20,7 +20,10 @@ export interface BigQueryConfig {
 }
 
 function getBigQueryClient(config: BigQueryConfig): BigQuery {
-  const executionProject = process.env.GOOGLE_CLOUD_PROJECT || process.env.BQ_EXEC_PROJECT || config.projectId || "warehouse-pibernat";
+  let executionProject = (process.env.BQ_EXEC_PROJECT || config.projectId || process.env.GOOGLE_CLOUD_PROJECT || "warehouse-pibernat").trim();
+  if (executionProject.includes(" ")) {
+    executionProject = "warehouse-pibernat";
+  }
   const options: any = {
     projectId: executionProject,
   };
@@ -33,8 +36,8 @@ function getBigQueryClient(config: BigQueryConfig): BigQuery {
     }
   }
 
-  if (config.location) {
-    options.location = config.location;
+  if (config.location && !config.location.includes(" ")) {
+    options.location = config.location.trim();
   }
 
   return new BigQuery(options);
@@ -276,11 +279,33 @@ export class PmiBigQueryService {
   private static isUsingMockFallback: boolean = false;
 
   public static async fetchDashboardData(forceRefresh = false): Promise<{ data: PmiDashboardData; fromBigQuery: boolean }> {
+    let projectId = (process.env.BQ_PROJECT_ID || "warehouse-pibernat").trim();
+    let dataset = (process.env.BQ_DATASET || "Clientes_impo").trim();
+    let table = (process.env.BQ_TABLE || "PMI_FCOMEX_IMPO").trim();
+    let location = (process.env.BQ_LOCATION || "southamerica-east1").trim();
+
+    // Proteção contra concatenação de env vars via CLI PowerShell
+    if (projectId.includes(" ") || projectId.includes("BQ_")) {
+      const tokens = projectId.split(/\s+/);
+      for (const tok of tokens) {
+        if (tok.startsWith("BQ_DATASET=")) dataset = tok.split("=")[1].trim();
+        else if (tok.startsWith("BQ_TABLE=")) table = tok.split("=")[1].trim();
+        else if (tok.startsWith("BQ_LOCATION=")) location = tok.split("=")[1].trim();
+        else if (tok.startsWith("BQ_PROJECT_ID=")) projectId = tok.split("=")[1].trim();
+        else if (!tok.includes("=")) projectId = tok.trim();
+      }
+    }
+
+    if (!projectId || projectId.includes(" ")) projectId = "warehouse-pibernat";
+    if (!dataset || dataset.includes(" ")) dataset = "Clientes_impo";
+    if (!table || table.includes(" ")) table = "PMI_FCOMEX_IMPO";
+    if (!location || location.includes(" ")) location = "southamerica-east1";
+
     const config: BigQueryConfig = {
-      projectId: process.env.BQ_PROJECT_ID || "warehouse-pibernat",
-      dataset: process.env.BQ_DATASET || "Clientes_impo",
-      table: process.env.BQ_TABLE || "PMI_FCOMEX_IMPO",
-      location: process.env.BQ_LOCATION || "southamerica-east1",
+      projectId,
+      dataset,
+      table,
+      location,
       credentialsJson: process.env.BQ_CREDENTIALS_JSON
     };
 
