@@ -42,7 +42,8 @@ import {
   Menu,
   Lock,
   ChevronsLeft,
-  ChevronsRight
+  ChevronsRight,
+  FileCheck2
 } from "lucide-react";
 import { getTranslation, Language } from "../i18n";
 import { 
@@ -74,6 +75,7 @@ import { OperationalGuidePage } from "./OperationalGuidePage";
 import { FollowOperacionalView } from "./FollowOperacionalView";
 import { PortosEFronteirasView } from "./PortosEFronteirasView";
 import { ViewsManagerPage } from "./ViewsManagerPage";
+import { AuditViewMappingPage } from "./AuditViewMappingPage";
 import { 
   CustomGlassTooltip, 
   CustomRankingTooltip, 
@@ -240,8 +242,8 @@ export function Dashboard({
   const [currentLang, setCurrentLang] = useState<Language>(() => (userLanguage as Language) || "pt");
   const t = getTranslation(currentLang);
 
-  type DashboardTab = "visao-geral" | "follow-operacional" | "gestor-views" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
-  const INTERNAL_TABS: DashboardTab[] = ["gestor-views", "dicionario", "guia-operacional"];
+  type DashboardTab = "visao-geral" | "follow-operacional" | "gestor-views" | "auditoria" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
+  const INTERNAL_TABS: DashboardTab[] = ["gestor-views", "auditoria", "dicionario", "guia-operacional"];
   const [activeTab, setActiveTab] = useState<DashboardTab>("follow-operacional");
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem("savoy-sidebar") === "collapsed");
@@ -691,6 +693,7 @@ export function Dashboard({
       titulo: "Controle Interno",
       interno: true,
       itens: [
+        { id: "auditoria", label: "Auditoria de Dados", desc: "Data Quality Score, completude de campos e integridade das 7 views", icon: FileCheck2 },
         { id: "gestor-views", label: "Gestor de Views", desc: "Fontes conectadas, mesclagens, métricas, SLAs e armazenagem", icon: Database },
         { id: "dicionario", label: "Dicionário de KPIs", desc: "Fichas técnicas e regras de cálculo dos indicadores", icon: HelpCircle },
         { id: "guia-operacional", label: "Guia Operacional", desc: "Marcos e fluxo operacional da importação", icon: BookOpen },
@@ -872,6 +875,15 @@ export function Dashboard({
       <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         {/* Gestor de Views & Fontes de Dados Conectadas (Estilo Looker Studio) */}
+        {activeTab === "auditoria" && (
+          <AuditViewMappingPage 
+            auditoria={dashboardData?.kpis?.auditoria || dashboardData?.auditoria}
+            processes={rawProcessos}
+            onBack={() => setActiveTab("follow-operacional")}
+            language={currentLang}
+          />
+        )}
+
         {activeTab === "gestor-views" && (
           <ViewsManagerPage 
             views={dashboardData?.viewsManager?.viewsConectadas || []}
@@ -901,7 +913,7 @@ export function Dashboard({
         )}
 
         {/* Abas analíticas e tabela de processos */}
-        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && activeTab !== "gestor-views" && (
+        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && activeTab !== "gestor-views" && activeTab !== "auditoria" && (
           <>
             {/* Banner Executivo Savoy */}
             <ExecutiveBanner 

@@ -25,6 +25,7 @@ import {
 import type { SavoyProcessItem } from "../types";
 import { formatDatePtBr, formatNumberBr } from "../utils";
 import { Language, getTranslation } from "../i18n";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from "recharts";
 
 interface FollowOperacionalViewProps {
   processes: SavoyProcessItem[];
@@ -45,6 +46,8 @@ export function FollowOperacionalView({
   const [filtroCanal, setFiltroCanal] = useState<string>("TODOS");
   const [filtroModal, setFiltroModal] = useState<string>("TODOS");
   const [filtroPorto, setFiltroPorto] = useState<string>("TODOS");
+  const [filtroFase, setFiltroFase] = useState<string>("TODOS");
+  const [filtroArmazenagem, setFiltroArmazenagem] = useState<string>("TODOS");
 
   // Estatísticas Rápidas do Farol
   const stats = useMemo(() => {
@@ -227,8 +230,91 @@ export function FollowOperacionalView({
           </button>
         </div>
 
+        {/* ============================================================
+         * GRÁFICOS ANALÍTICOS DAS 2 ABAS DA PLANILHA SAVOY
+         * ============================================================ */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+          {/* Gráfico 1: Esteira por Fase Operacional Savoy (Aba SLA) */}
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  Esteira Operacional por Fase (Planilha SLA)
+                </h3>
+                <p className="text-[10px] text-slate-400">Distribuição do volume conforme as 6 etapas do fluxo Savoy</p>
+              </div>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                Aba SLA
+              </span>
+            </div>
+            <div className="h-44 w-full mt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={fasesChartData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                  <XAxis type="number" stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                  <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fontSize: 10, fill: "#e2e8f0" }} width={120} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: "#020617", borderColor: "#334155", borderRadius: "0.75rem", fontSize: "11px" }}
+                    formatter={(val: any) => [`${formatNumberBr(Number(val))} processos`, "Volume"]}
+                  />
+                  <Bar dataKey="total" radius={[0, 4, 4, 0]}>
+                    {fasesChartData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={index === 0 ? "#38bdf8" : index === 1 ? "#fbbf24" : index === 2 ? "#818cf8" : index === 3 ? "#34d399" : index === 4 ? "#f43f5e" : "#60a5fa"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Gráfico 2: Monitoramento de Armazenagem & Riscos (Aba Armazenagem) */}
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                  <Box className="w-3.5 h-3.5 text-cyan-400" />
+                  Monitoramento de Armazenagem (Aba Armazenagem)
+                </h3>
+                <p className="text-[10px] text-slate-400">Controle preventivo de virada de período e custos extras</p>
+              </div>
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                Aba Armazenagem
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2 mt-2 mb-2">
+              {armazenagemChartData.map((item, idx) => (
+                <div key={idx} className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-center">
+                  <span className="text-[10px] font-mono text-slate-400 block truncate">{item.name}</span>
+                  <span className="text-base font-black font-mono mt-0.5 block" style={{ color: item.color }}>
+                    {formatNumberBr(item.total)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="h-28 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={armazenagemChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                  <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                  <YAxis stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: "#020617", borderColor: "#334155", borderRadius: "0.75rem", fontSize: "11px" }}
+                    formatter={(val: any) => [`${formatNumberBr(Number(val))} processos`, "Quantidade"]}
+                  />
+                  <Bar dataKey="total" radius={[4, 4, 0, 0]}>
+                    {armazenagemChartData.map((entry, index) => (
+                      <Cell key={`cell-arm-${index}`} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
         {/* BARRA DE FILTROS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mt-4 pt-4 border-t border-slate-800/60">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-4 pt-4 border-t border-slate-800/60">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -325,8 +411,10 @@ export function FollowOperacionalView({
                 <th className="py-3 px-4">Farol</th>
                 <th className="py-3 px-4">Processo Pibernat</th>
                 <th className="py-3 px-4">PO Savoy</th>
+                <th className="py-3 px-4">Fase & Etapa Savoy</th>
                 <th className="py-3 px-4">Fornecedor / Insumo</th>
                 <th className="py-3 px-4">Modal / Recinto</th>
+                <th className="py-3 px-4">Armazenagem</th>
                 <th className="py-3 px-4">Status Aduaneiro</th>
                 <th className="py-3 px-4">Canal</th>
                 <th className="py-3 px-4">Contêineres</th>

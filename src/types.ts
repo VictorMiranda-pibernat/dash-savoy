@@ -1,3 +1,28 @@
+
+export interface CampoAuditado {
+  campo: string;
+  preenchidos: number;
+  total: number;
+  percentual: number;
+  status: "Excelente" | "Bom" | "Regular" | "Atenção" | "Operacional";
+}
+
+export interface InconsistenciaAuditada {
+  tipo: string;
+  descricao: string;
+  severidade: "Crítica" | "Alerta" | "Informativo" | "Conforme";
+}
+
+export interface AuditoriaData {
+  scoreQualidadeGeral: number;
+  totalProcessosAuditados: number;
+  processosBpm: number;
+  processosFcomex: number;
+  processosCasados: number;
+  camposAuditados: CampoAuditado[];
+  inconsistenciasDetectadas: InconsistenciaAuditada[];
+}
+
 // Types for Savoy Indústria de Cosméticos - Dashboard de Controle Operacional & Farol
 // Pibernat Logística & Savoy
 
