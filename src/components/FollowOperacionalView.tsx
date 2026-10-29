@@ -13,19 +13,29 @@ import {
   Eye, 
   RefreshCw,
   ExternalLink,
-  MessageSquare,
   ShieldCheck,
   Truck,
   Ship,
   Plane,
-  Box,
-  Receipt,
-  X
+  X,
+  Target,
+  TrendingUp,
+  AlertCircle
 } from "lucide-react";
 import type { SavoyProcessItem } from "../types";
 import { formatDatePtBr, formatNumberBr } from "../utils";
 import { Language, getTranslation } from "../i18n";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from "recharts";
+import { 
+  ResponsiveContainer, 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  Tooltip, 
+  CartesianGrid, 
+  Cell,
+  Legend
+} from "recharts";
 
 interface FollowOperacionalViewProps {
   processes: SavoyProcessItem[];
@@ -45,42 +55,60 @@ export function FollowOperacionalView({
   const [filtroFarol, setFiltroFarol] = useState<string>("TODOS");
   const [filtroCanal, setFiltroCanal] = useState<string>("TODOS");
   const [filtroModal, setFiltroModal] = useState<string>("TODOS");
-  const [filtroPorto, setFiltroPorto] = useState<string>("TODOS");
   const [filtroFase, setFiltroFase] = useState<string>("TODOS");
-  const [filtroArmazenagem, setFiltroArmazenagem] = useState<string>("TODOS");
+  const [filtroPorto, setFiltroPorto] = useState<string>("TODOS");
 
-  // Estatísticas Rápidas do Farol
+  // Estatísticas Rápidas do Farol & SLA
   const stats = useMemo(() => {
     const noPrazo = processes.filter(p => p.farolStatus === "no_prazo").length;
     const atencao = processes.filter(p => p.farolStatus === "atencao").length;
     const atrasado = processes.filter(p => p.farolStatus === "atrasado").length;
     const concluidos = processes.filter(p => p.farolStatus === "concluido").length;
-    const containersTotal = processes.reduce((acc, p) => acc + (p.containers?.length || 0), 0);
-    const demurrageRisks = processes.reduce((acc, p) => acc + (p.containers?.filter(c => c.isDemurrage)?.length || 0), 0);
+    
+    // Média de dias úteis em andamento
+    const ativos = processes.filter(p => p.farolStatus !== "concluido");
+    const totalDiasUteis = ativos.reduce((acc, p) => acc + (p.farolDiasUteis || 0), 0);
+    const mediaDiasUteis = ativos.length > 0 ? (totalDiasUteis / ativos.length).toFixed(1) : "0.0";
 
-    return { noPrazo, atencao, atrasado, concluidos, containersTotal, demurrageRisks };
+    // % Aderência ao SLA
+    const totalMonitoradoAtivo = noPrazo + atencao + atrasado;
+    const taxaAderenciaSla = totalMonitoradoAtivo > 0 
+      ? ((noPrazo / totalMonitoradoAtivo) * 100).toFixed(1) 
+      : "100.0";
+
+    return { 
+      noPrazo, 
+      atencao, 
+      atrasado, 
+      concluidos, 
+      totalMonitoradoAtivo,
+      mediaDiasUteis, 
+      taxaAderenciaSla 
+    };
   }, [processes]);
 
   // Opções Dinâmicas para Dropdowns
   const options = useMemo(() => {
     const portos = new Set<string>();
     const canais = new Set<string>();
+    const fases = new Set<string>();
 
     processes.forEach(p => {
       if (p.portoFronteira) portos.add(p.portoFronteira);
       if (p.canalRfb) canais.add(p.canalRfb);
+      if (p.faseSavoy) fases.add(p.faseSavoy);
     });
 
     return {
       portos: Array.from(portos).sort(),
-      canais: Array.from(canais).sort()
+      canais: Array.from(canais).sort(),
+      fases: Array.from(fases).sort()
     };
   }, [processes]);
 
   // Filtragem dos Processos
   const filteredProcesses = useMemo(() => {
     return processes.filter(p => {
-      // Busca geral
       if (busca) {
         const b = busca.toLowerCase();
         const match = 
@@ -89,275 +117,331 @@ export function FollowOperacionalView({
           (p.diNumero || "").toLowerCase().includes(b) ||
           (p.exportador || "").toLowerCase().includes(b) ||
           (p.produto || "").toLowerCase().includes(b) ||
+          (p.faseSavoy || "").toLowerCase().includes(b) ||
+          (p.etapaSlaAtual || "").toLowerCase().includes(b) ||
           (p.portoFronteira || "").toLowerCase().includes(b);
         if (!match) return false;
       }
 
-      // Farol
       if (filtroFarol !== "TODOS") {
         if (p.farolStatus !== filtroFarol) return false;
       }
 
-      // Canal
       if (filtroCanal !== "TODOS") {
         if (p.canalRfb !== filtroCanal) return false;
       }
 
-      // Modal
       if (filtroModal !== "TODOS") {
         if (p.viaTransporte !== filtroModal) return false;
       }
 
-      // Porto
+      if (filtroFase !== "TODOS") {
+        if (p.faseSavoy !== filtroFase) return false;
+      }
+
       if (filtroPorto !== "TODOS") {
         if (p.portoFronteira !== filtroPorto) return false;
       }
 
       return true;
     });
-  }, [processes, busca, filtroFarol, filtroCanal, filtroModal, filtroPorto]);
+  }, [processes, busca, filtroFarol, filtroCanal, filtroModal, filtroFase, filtroPorto]);
 
+  // Gráfico 1: Processos por Etapa Operacional e Semáforo
+  const chartEtapasData = useMemo(() => {
+    const etapasOrder = [
+      "Prontidão",
+      "Pré Alerta",
+      "Gestão Aduaneira",
+      "Entrega da Carga",
+      "Conclusão"
+    ];
+
+    const map: Record<string, { no_prazo: number; atencao: number; atrasado: number }> = {};
+    etapasOrder.forEach(e => {
+      map[e] = { no_prazo: 0, atencao: 0, atrasado: 0 };
+    });
+
+    processes.forEach(p => {
+      const f = p.faseSavoy || "Prontidão";
+      if (!map[f]) {
+        map[f] = { no_prazo: 0, atencao: 0, atrasado: 0 };
+      }
+      if (p.farolStatus === "no_prazo") map[f].no_prazo += 1;
+      else if (p.farolStatus === "atencao") map[f].atencao += 1;
+      else if (p.farolStatus === "atrasado") map[f].atrasado += 1;
+    });
+
+    return Object.entries(map).map(([fase, item]) => ({
+      fase,
+      "No Prazo": item.no_prazo,
+      "Atenção": item.atencao,
+      "Atrasado": item.atrasado,
+      total: item.no_prazo + item.atencao + item.atrasado
+    })).filter(i => i.total > 0);
+  }, [processes]);
+
+  // Gráfico 2: Dias Úteis Médios por Modal
+  const chartModaisSlaData = useMemo(() => {
+    const map: Record<string, { total: number; diasUteisSum: number }> = {};
+    processes.filter(p => p.farolStatus !== "concluido").forEach(p => {
+      const m = p.viaTransporte || "Marítimo";
+      if (!map[m]) map[m] = { total: 0, diasUteisSum: 0 };
+      map[m].total += 1;
+      map[m].diasUteisSum += (p.farolDiasUteis || 0);
+    });
+
+    return Object.entries(map).map(([modal, item]) => ({
+      modal,
+      mediaDiasUteis: item.total > 0 ? Number((item.diasUteisSum / item.total).toFixed(1)) : 0,
+      metaSla: modal === "Aéreo" ? 2.0 : modal === "Rodoviário" ? 1.0 : 3.0
+    }));
+  }, [processes]);
+
+  // Estilos de Pílula do Farol
   const getFarolPill = (status: string) => {
     switch (status) {
       case "no_prazo":
-        return { label: "No Prazo", bg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", dot: "bg-emerald-400" };
+        return {
+          bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+          dot: "bg-emerald-400",
+          label: "🟢 No Prazo"
+        };
       case "atencao":
-        return { label: "Atenção", bg: "bg-amber-500/20 text-amber-300 border-amber-500/30", dot: "bg-amber-400" };
+        return {
+          bg: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+          dot: "bg-amber-400",
+          label: "🟡 Atenção (Próx. Limite)"
+        };
       case "atrasado":
-        return { label: "Atrasado", bg: "bg-rose-500/20 text-rose-300 border-rose-500/30", dot: "bg-rose-400" };
+        return {
+          bg: "bg-rose-500/10 text-rose-400 border-rose-500/30",
+          dot: "bg-rose-400",
+          label: "🔴 Atrasado (SLA Estourado)"
+        };
+      case "concluido":
       default:
-        return { label: "Concluído", bg: "bg-blue-500/20 text-blue-300 border-blue-500/30", dot: "bg-blue-400" };
+        return {
+          bg: "bg-slate-800 text-slate-400 border-slate-700",
+          dot: "bg-slate-500",
+          label: "🔵 Concluído"
+        };
     }
   };
 
   const getCanalPill = (canal: string) => {
-    const c = (canal || "").toUpperCase();
-    if (c === "VERDE") return "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
-    if (c === "AMARELO") return "bg-amber-500/20 text-amber-300 border-amber-500/30";
-    if (c === "VERMELHO") return "bg-rose-500/20 text-rose-300 border-rose-500/30";
-    return "bg-slate-800 text-slate-400 border-slate-700";
+    switch (canal?.toUpperCase()) {
+      case "VERDE":
+        return "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+      case "AMARELO":
+        return "bg-amber-500/10 text-amber-400 border-amber-500/30";
+      case "VERMELHO":
+        return "bg-rose-500/10 text-rose-400 border-rose-500/30";
+      case "CINZA":
+        return "bg-slate-500/10 text-slate-300 border-slate-500/30";
+      default:
+        return "bg-slate-800 text-slate-400 border-slate-700";
+    }
   };
 
-  // Dados analíticos das regras da Planilha Savoy (SLA & Armazenagem)
-  const fasesChartData = useMemo(() => {
-    const counts: Record<string, number> = {
-      "Prontidão": 0,
-      "Pré-Alerta": 0,
-      "Trânsito Internacional": 0,
-      "Gestão Aduaneira": 0,
-      "Entrega da Carga": 0,
-      "Conclusão": 0
-    };
-    processes.forEach(p => {
-      const f = p.faseSavoy || "Conclusão";
-      if (counts[f] !== undefined) counts[f]++;
-      else if (f.includes("Pront")) counts["Prontidão"]++;
-      else if (f.includes("Alerta")) counts["Pré-Alerta"]++;
-      else if (f.includes("Trâns")) counts["Trânsito Internacional"]++;
-      else if (f.includes("Aduan")) counts["Gestão Aduaneira"]++;
-      else if (f.includes("Entreg")) counts["Entrega da Carga"]++;
-      else counts["Conclusão"]++;
-    });
-    return Object.entries(counts).map(([name, total]) => ({ name, total }));
-  }, [processes]);
-
-  const armazenagemChartData = useMemo(() => {
-    let p1 = 0, p2 = 0, p3 = 0;
-    processes.forEach(p => {
-      const arm = p.periodoArmazenagem || "";
-      if (arm.includes("1º")) p1++;
-      else if (arm.includes("2º")) p2++;
-      else if (arm.includes("3º")) p3++;
-    });
-    return [
-      { name: "1º Período (Normal)", total: p1, color: "#10b981" },
-      { name: "2º Período (Atenção)", total: p2, color: "#f59e0b" },
-      { name: "3º+ Período (Crítico)", total: p3, color: "#ef4444" }
-    ];
-  }, [processes]);
-
   return (
-    <div className="space-y-6 animate-fadeIn pb-16">
-      
-      {/* HEADER DA VISÃO DE FAROL OPERACIONAL */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5">
-                <Clock className="w-3 h-3 text-amber-400" />
-                Farol Operacional & Controle Savoy
+    <div className="space-y-6">
+      {/* CABEÇALHO DEDICADO DO FAROL OPERACIONAL SAVOY (SLA) */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+        
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                Aba SLA • 39 Regras Operacionais Savoy
               </span>
-              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Pibernat Logística
-              </span>
+              <span className="text-slate-500 text-xs">•</span>
+              <span className="text-slate-400 text-xs font-medium">Controle de Dias Úteis & Semáforo de Desembaraço</span>
             </div>
-            <h1 className="text-2xl font-black text-white tracking-tight">
-              Farol Operacional & Rastreamento em Tempo Real
+            <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+              <ClipboardList className="w-6 h-6 text-amber-400" />
+              Farol Operacional & Controle de SLA Savoy
             </h1>
-            <p className="text-xs text-slate-400 max-w-3xl">
-              Acompanhamento ponta a ponta dos processos da <strong className="text-amber-300">Savoy Indústria de Cosméticos</strong>: SLAs por etapa, semáforo de criticidade, previsão de entrega na fábrica e controle preventivo de demurrage de contêineres.
+            <p className="text-sm text-slate-400 mt-1 max-w-3xl">
+              Monitoramento em tempo real do cumprimento dos acordos de nível de serviço (SLA) da Savoy por etapa: prontidão, coleta, pré-alerta, presença de carga, registro de DI e desembaraço aduaneiro calculados em <strong>dias úteis operacionais</strong>.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300">
-              Processos Filtrados: <strong className="text-amber-400">{formatNumberBr(filteredProcesses.length)}</strong>
-            </span>
+            <button
+              onClick={() => {
+                const csvHeader = "Processo;PO Savoy;Fase Savoy;Etapa SLA;Dias Uteis;Status Farol;Modal;Porto;Canal\n";
+                const csvRows = filteredProcesses.slice(0, 500).map(p => 
+                  `"${p.numeroProcesso}";"${p.refCliente}";"${p.faseSavoy || ''}";"${p.etapaSlaAtual || ''}";${p.farolDiasUteis || 0};"${p.farolStatus}";"${p.viaTransporte}";"${p.portoFronteira}";"${p.canalRfb}"`
+                ).join("\n");
+                const blob = new Blob([csvHeader + csvRows], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `farol_sla_savoy_${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+              }}
+              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 flex items-center gap-2 transition"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+              Exportar CSV
+            </button>
           </div>
         </div>
 
-        {/* 4 CARDS RESUMO DO FAROL */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-800/80">
-          <button
-            onClick={() => setFiltroFarol(filtroFarol === "no_prazo" ? "TODOS" : "no_prazo")}
-            className={`p-3.5 rounded-xl border text-left transition ${
-              filtroFarol === "no_prazo" ? "bg-emerald-500/20 border-emerald-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
-            }`}
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
-              <span>No Prazo (Farol Verde)</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+        {/* CARDS DE KPI DE SLA & DIAS ÚTEIS */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6">
+          <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/20">
+            <div className="flex items-center justify-between text-emerald-400 text-xs mb-1 font-mono">
+              <span>FAROL VERDE</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-500/50" />
             </div>
-            <span className="text-2xl font-black font-mono text-emerald-400 block">{stats.noPrazo}</span>
-            <span className="text-[10px] text-slate-500">Dentro da meta de SLA</span>
-          </button>
+            <div className="text-2xl font-black text-emerald-400">{formatNumberBr(stats.noPrazo)}</div>
+            <div className="text-[11px] text-emerald-500/80 mt-1">No prazo acordado Savoy</div>
+          </div>
 
-          <button
-            onClick={() => setFiltroFarol(filtroFarol === "atencao" ? "TODOS" : "atencao")}
-            className={`p-3.5 rounded-xl border text-left transition ${
-              filtroFarol === "atencao" ? "bg-amber-500/20 border-amber-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
-            }`}
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
-              <span>Atenção (Farol Amarelo)</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+          <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/20">
+            <div className="flex items-center justify-between text-amber-400 text-xs mb-1 font-mono">
+              <span>FAROL AMARELO</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-500/50" />
             </div>
-            <span className="text-2xl font-black font-mono text-amber-400 block">{stats.atencao}</span>
-            <span className="text-[10px] text-slate-500">Próximo do limite de prazo</span>
-          </button>
+            <div className="text-2xl font-black text-amber-400">{formatNumberBr(stats.atencao)}</div>
+            <div className="text-[11px] text-amber-500/80 mt-1">Próximo do limite de SLA</div>
+          </div>
 
-          <button
-            onClick={() => setFiltroFarol(filtroFarol === "atrasado" ? "TODOS" : "atrasado")}
-            className={`p-3.5 rounded-xl border text-left transition ${
-              filtroFarol === "atrasado" ? "bg-rose-500/20 border-rose-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
-            }`}
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
-              <span>Atrasado (Farol Vermelho)</span>
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+          <div className="p-4 rounded-2xl bg-rose-950/20 border border-rose-500/20">
+            <div className="flex items-center justify-between text-rose-400 text-xs mb-1 font-mono">
+              <span>FAROL VERMELHO</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-sm shadow-rose-500/50" />
             </div>
-            <span className="text-2xl font-black font-mono text-rose-400 block">{stats.atrasado}</span>
-            <span className="text-[10px] text-slate-500">Atraso documental/aduaneiro</span>
-          </button>
+            <div className="text-2xl font-black text-rose-400">{formatNumberBr(stats.atrasado)}</div>
+            <div className="text-[11px] text-rose-500/80 mt-1">Atraso ou SLA estourado</div>
+          </div>
 
-          <button
-            onClick={() => setFiltroFarol(filtroFarol === "concluido" ? "TODOS" : "concluido")}
-            className={`p-3.5 rounded-xl border text-left transition ${
-              filtroFarol === "concluido" ? "bg-blue-500/20 border-blue-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
-            }`}
-          >
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
-              <span>Concluídos / Histórico</span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
+          <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+            <div className="flex items-center justify-between text-slate-400 text-xs mb-1 font-mono">
+              <span>MÉDIA DIAS ÚTEIS</span>
+              <Clock className="w-4 h-4 text-amber-400" />
             </div>
-            <span className="text-2xl font-black font-mono text-blue-400 block">{stats.concluidos}</span>
-            <span className="text-[10px] text-slate-500">Desembaraçados e finalizados</span>
-          </button>
+            <div className="text-2xl font-black text-white">{stats.mediaDiasUteis} <span className="text-sm font-normal text-slate-400">d.u.</span></div>
+            <div className="text-[11px] text-slate-500 mt-1">Nas etapas em andamento</div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+            <div className="flex items-center justify-between text-slate-400 text-xs mb-1 font-mono">
+              <span>ADERÊNCIA AO SLA</span>
+              <Target className="w-4 h-4 text-cyan-400" />
+            </div>
+            <div className="text-2xl font-black text-cyan-400">{stats.taxaAderenciaSla}%</div>
+            <div className="text-[11px] text-slate-500 mt-1">Processos ativos no prazo</div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800/80">
+            <div className="flex items-center justify-between text-slate-400 text-xs mb-1 font-mono">
+              <span>CONCLUÍDOS</span>
+              <CheckCircle2 className="w-4 h-4 text-blue-400" />
+            </div>
+            <div className="text-2xl font-black text-white">{formatNumberBr(stats.concluidos)}</div>
+            <div className="text-[11px] text-slate-500 mt-1">Histórico desembaraçado</div>
+          </div>
+        </div>
+      </div>
+
+      {/* GRÁFICOS DO FAROL OPERACIONAL */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Gráfico 1: Gargalos por Etapa Savoy */}
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-white">Gargalos Operacionais por Fase Savoy</h3>
+              <p className="text-xs text-slate-400">Distribuição de processos no prazo, em atenção e atrasados</p>
+            </div>
+            <TrendingUp className="w-4 h-4 text-amber-400" />
+          </div>
+
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartEtapasData} margin={{ top: 10, right: 30, left: 10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+                <XAxis dataKey="fase" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "0.75rem", color: "#fff" }}
+                />
+                <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "10px" }} />
+                <Bar dataKey="No Prazo" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="Atenção" stackId="a" fill="#f59e0b" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="Atrasado" stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
-        {/* ============================================================
-         * GRÁFICOS ANALÍTICOS DAS 2 ABAS DA PLANILHA SAVOY
-         * ============================================================ */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
-          {/* Gráfico 1: Esteira por Fase Operacional Savoy (Aba SLA) */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  Esteira Operacional por Fase (Planilha SLA)
-                </h3>
-                <p className="text-[10px] text-slate-400">Distribuição do volume conforme as 6 etapas do fluxo Savoy</p>
-              </div>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                Aba SLA
-              </span>
+        {/* Gráfico 2: Dias Úteis Médios por Modal vs Meta Savoy */}
+        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm font-bold text-white">Média de Dias Úteis por Modal vs Meta de SLA</h3>
+              <p className="text-xs text-slate-400">Tempo de execução real em dias úteis comparado à meta contratual</p>
             </div>
-            <div className="h-44 w-full mt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={fasesChartData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
-                  <XAxis type="number" stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                  <YAxis type="category" dataKey="name" stroke="#64748b" tick={{ fontSize: 10, fill: "#e2e8f0" }} width={120} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: "#020617", borderColor: "#334155", borderRadius: "0.75rem", fontSize: "11px" }}
-                    formatter={(val: any) => [`${formatNumberBr(Number(val))} processos`, "Volume"]}
-                  />
-                  <Bar dataKey="total" radius={[0, 4, 4, 0]}>
-                    {fasesChartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={index === 0 ? "#38bdf8" : index === 1 ? "#fbbf24" : index === 2 ? "#818cf8" : index === 3 ? "#34d399" : index === 4 ? "#f43f5e" : "#60a5fa"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <Clock className="w-4 h-4 text-emerald-400" />
           </div>
 
-          {/* Gráfico 2: Monitoramento de Armazenagem & Riscos (Aba Armazenagem) */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div className="flex items-center justify-between mb-2">
-              <div>
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Box className="w-3.5 h-3.5 text-cyan-400" />
-                  Monitoramento de Armazenagem (Aba Armazenagem)
-                </h3>
-                <p className="text-[10px] text-slate-400">Controle preventivo de virada de período e custos extras</p>
-              </div>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                Aba Armazenagem
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 mt-2 mb-2">
-              {armazenagemChartData.map((item, idx) => (
-                <div key={idx} className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-center">
-                  <span className="text-[10px] font-mono text-slate-400 block truncate">{item.name}</span>
-                  <span className="text-base font-black font-mono mt-0.5 block" style={{ color: item.color }}>
-                    {formatNumberBr(item.total)}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="h-28 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={armazenagemChartData} margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                  <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                  <YAxis stroke="#64748b" tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: "#020617", borderColor: "#334155", borderRadius: "0.75rem", fontSize: "11px" }}
-                    formatter={(val: any) => [`${formatNumberBr(Number(val))} processos`, "Quantidade"]}
-                  />
-                  <Bar dataKey="total" radius={[4, 4, 0, 0]}>
-                    {armazenagemChartData.map((entry, index) => (
-                      <Cell key={`cell-arm-${index}`} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartModaisSlaData} margin={{ top: 10, right: 30, left: 10, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+                <XAxis dataKey="modal" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <YAxis stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: "#0f172a", borderColor: "#334155", borderRadius: "0.75rem", color: "#fff" }}
+                  formatter={(val: any, name: string) => [`${val} d.u.`, name]}
+                />
+                <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "10px" }} />
+                <Bar dataKey="mediaDiasUteis" name="Média Dias Úteis Real" fill="#38bdf8" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="metaSla" name="Meta de SLA (Planilha)" fill="#f59e0b" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
+        </div>
+      </div>
+
+      {/* FILTROS E TABELA DO FAROL OPERACIONAL SAVOY */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 text-amber-400" />
+              Lista de Processos Monitorados no Farol Operacional ({filteredProcesses.length})
+            </h3>
+            <p className="text-xs text-slate-400">Acompanhamento de semáforo, etapa de SLA e contagem de dias úteis</p>
+          </div>
+
+          {(busca || filtroFarol !== "TODOS" || filtroCanal !== "TODOS" || filtroModal !== "TODOS" || filtroFase !== "TODOS" || filtroPorto !== "TODOS") && (
+            <button
+              onClick={() => {
+                setBusca("");
+                setFiltroFarol("TODOS");
+                setFiltroCanal("TODOS");
+                setFiltroModal("TODOS");
+                setFiltroFase("TODOS");
+                setFiltroPorto("TODOS");
+              }}
+              className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 font-bold"
+            >
+              <X className="w-3.5 h-3.5" /> Limpar Filtros
+            </button>
+          )}
         </div>
 
         {/* BARRA DE FILTROS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mt-4 pt-4 border-t border-slate-800/60">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Buscar processo, PO, fornecedor..."
+              placeholder="Buscar processo, PO, etapa..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
@@ -380,13 +464,13 @@ export function FollowOperacionalView({
 
           <div>
             <select
-              value={filtroCanal}
-              onChange={(e) => setFiltroCanal(e.target.value)}
+              value={filtroFase}
+              onChange={(e) => setFiltroFase(e.target.value)}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              <option value="TODOS">Canal RFB: Todos</option>
-              {options.canais.map(c => (
-                <option key={c} value={c}>{c}</option>
+              <option value="TODOS">Fase Savoy: Todas</option>
+              {options.fases.map(f => (
+                <option key={f} value={f}>{f}</option>
               ))}
             </select>
           </div>
@@ -406,6 +490,19 @@ export function FollowOperacionalView({
 
           <div>
             <select
+              value={filtroCanal}
+              onChange={(e) => setFiltroCanal(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
+            >
+              <option value="TODOS">Canal RFB: Todos</option>
+              {options.canais.map(c => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <select
               value={filtroPorto}
               onChange={(e) => setFiltroPorto(e.target.value)}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
@@ -417,52 +514,29 @@ export function FollowOperacionalView({
             </select>
           </div>
         </div>
-      </div>
 
-      {/* TABELA DO FAROL OPERACIONAL SAVOY */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <ClipboardList className="w-4 h-4 text-amber-400" />
-            Processos Monitorados no Farol Operacional ({filteredProcesses.length})
-          </span>
-          {(busca || filtroFarol !== "TODOS" || filtroCanal !== "TODOS" || filtroModal !== "TODOS" || filtroPorto !== "TODOS") && (
-            <button
-              onClick={() => {
-                setBusca("");
-                setFiltroFarol("TODOS");
-                setFiltroCanal("TODOS");
-                setFiltroModal("TODOS");
-                setFiltroPorto("TODOS");
-              }}
-              className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 font-bold"
-            >
-              <X className="w-3.5 h-3.5" /> Limpar Filtros
-            </button>
-          )}
-        </div>
-
-        <div className="overflow-x-auto">
+        {/* TABELA DO FAROL OPERACIONAL COM DIAS ÚTEIS */}
+        <div className="overflow-x-auto mt-4 rounded-2xl border border-slate-800">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-950 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-800 font-mono">
                 <th className="py-3 px-4">Farol</th>
+                <th className="py-3 px-4">Dias Úteis</th>
                 <th className="py-3 px-4">Processo Pibernat</th>
                 <th className="py-3 px-4">PO Savoy</th>
-                <th className="py-3 px-4">Fase & Etapa Savoy</th>
-                <th className="py-3 px-4">Fornecedor / Insumo</th>
-                <th className="py-3 px-4">Modal / Recinto</th>
-                <th className="py-3 px-4">Armazenagem</th>
+                <th className="py-3 px-4">Fase Savoy</th>
+                <th className="py-3 px-4">Etapa SLA Atual</th>
+                <th className="py-3 px-4">Modal</th>
+                <th className="py-3 px-4">Recinto / URF</th>
                 <th className="py-3 px-4">Status Aduaneiro</th>
                 <th className="py-3 px-4">Canal</th>
-                <th className="py-3 px-4">Contêineres</th>
                 <th className="py-3 px-4 text-right">Ação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
               {filteredProcesses.slice(0, 100).map((proc) => {
                 const farolPill = getFarolPill(proc.farolStatus);
-                const hasDemurrage = proc.containers?.some(c => c.isDemurrage);
+                const du = proc.farolDiasUteis || 0;
 
                 return (
                   <tr
@@ -477,11 +551,30 @@ export function FollowOperacionalView({
                       </span>
                     </td>
 
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-bold text-white text-sm">
+                          {du}
+                        </span>
+                        <span className="text-[10px] text-slate-400">d.u.</span>
+                        {du > 5 && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                            Atraso
+                          </span>
+                        )}
+                        {du > 2 && du <= 5 && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Alerta
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
                     <td className="py-3 px-4 font-mono font-bold text-white whitespace-nowrap">
                       {proc.numeroProcesso}
                       {proc.documentId && (
                         <span className="block text-[10px] text-slate-500 font-normal">
-                          ID #{proc.documentId}
+                          BPM #{proc.documentId}
                         </span>
                       )}
                     </td>
@@ -490,24 +583,30 @@ export function FollowOperacionalView({
                       {proc.refCliente || "-"}
                     </td>
 
-                    <td className="py-3 px-4 max-w-xs">
-                      <span className="font-bold text-slate-200 block truncate" title={proc.exportador}>
-                        {proc.exportador}
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                        {proc.faseSavoy || "Prontidão"}
                       </span>
-                      <span className="text-[11px] text-slate-400 block truncate" title={proc.produto}>
-                        {proc.produto}
+                    </td>
+
+                    <td className="py-3 px-4 max-w-xs">
+                      <span className="font-bold text-slate-200 block truncate" title={proc.etapaSlaAtual}>
+                        {proc.etapaSlaAtual || "Acompanhamento"}
                       </span>
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">
                       <span className="text-slate-300 font-bold block">{proc.viaTransporte}</span>
-                      <span className="text-[10px] font-mono text-slate-500 block truncate max-w-[140px]" title={proc.portoFronteira}>
+                    </td>
+
+                    <td className="py-3 px-4 max-w-xs">
+                      <span className="text-slate-300 block truncate" title={proc.portoFronteira}>
                         {proc.portoFronteira}
                       </span>
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-bold text-slate-200 block">{proc.statusAduaneiro}</span>
+                      <span className="font-bold text-slate-300 block">{proc.statusAduaneiro}</span>
                       <span className="text-[10px] text-slate-500 block">
                         DI: {proc.diNumero || "Pendente"}
                       </span>
@@ -517,21 +616,6 @@ export function FollowOperacionalView({
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${getCanalPill(proc.canalRfb)}`}>
                         {proc.canalRfb}
                       </span>
-                    </td>
-
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      {proc.containers && proc.containers.length > 0 ? (
-                        <div className="flex items-center gap-1">
-                          <span className="font-mono text-slate-300">{proc.containers.length} cntr</span>
-                          {hasDemurrage && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                              ⚠️ Demurrage
-                            </span>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-slate-600">-</span>
-                      )}
                     </td>
 
                     <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -552,7 +636,6 @@ export function FollowOperacionalView({
           </table>
         </div>
       </div>
-
     </div>
   );
 }

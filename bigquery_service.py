@@ -989,6 +989,34 @@ class SavoyBigQueryService:
 
 
     @classmethod
+    def calc_dias_uteis(cls, d_ini, d_fim=None) -> int:
+        if not d_ini:
+            return 0
+        from datetime import date
+        if not d_fim:
+            d_fim = date.today()
+        try:
+            if isinstance(d_ini, str):
+                d_ini = date.fromisoformat(str(d_ini).strip()[:10])
+            elif hasattr(d_ini, 'date'):
+                d_ini = d_ini.date()
+            if isinstance(d_fim, str):
+                d_fim = date.fromisoformat(str(d_fim).strip()[:10])
+            elif hasattr(d_fim, 'date'):
+                d_fim = d_fim.date()
+            if d_ini > d_fim:
+                return 0
+            cur = d_ini
+            dias = 0
+            while cur < d_fim:
+                cur = date.fromordinal(cur.toordinal() + 1)
+                if cur.weekday() < 5:
+                    dias += 1
+            return dias
+        except Exception:
+            return 0
+
+    @classmethod
     def calculate_armazenagem_info(cls, modal: str, dt_chegada_str: str, dt_entrega_str: str = None) -> dict:
         if not dt_chegada_str:
             return {"dias": 0, "periodo": "Não Iniciada", "risco": "normal"}
@@ -1354,18 +1382,35 @@ class SavoyBigQueryService:
                     if fc.get("PROCESSO_NR"):
                         fcomex_used_keys.add(fc.get("PROCESSO_NR"))
 
-                # Farol e Status
-                farol_dias = bpm.get("calculo_farol_dias_uteis")
+# Farol e Status com cálculo real de Dias Úteis
                 st_aduaneiro = (bpm.get("status_aduaneiro") or (fc.get("CANAL") if fc else "") or "").strip().upper()
-                is_concluido = any(term in st_aduaneiro for term in ["LIBERADO", "DESEMBARA", "ENTREG"]) or bool(fc and (fc.get("DATA_ENTREGA") or fc.get("REALIZACAO_ST0003_CONCL_OPERAC_PROCESSO")))
+                dt_desemb = bpm.get("data_desembaraco") or (fc.get("REALIZACAO_IM0028_PROCESSO_DESEMBARACADO") if fc else None)
+                is_concluido = any(term in st_aduaneiro for term in ["LIBERADO", "DESEMBARA", "ENTREG"]) or bool(fc and (fc.get("DATA_ENTREGA") or fc.get("REALIZACAO_ST0003_CONCL_OPERAC_PROCESSO"))) or bool(dt_desemb)
+
+                farol_dias = bpm.get("calculo_farol_dias_uteis")
+                if farol_dias is None or farol_dias == 0:
+                    dt_ref = (
+                        bpm.get("data_registro_di_duimp") or
+                        bpm.get("presenca_carga_eadi") or
+                        bpm.get("chegada_carga_eadi") or
+                        bpm.get("data_recebimento_pedido") or
+                        (fc.get("DI_DATA_REGISTRO") if fc else None) or
+                        (fc.get("DATA_PREV_CHEGADA") if fc else None)
+                    )
+                    if is_concluido and dt_desemb and dt_ref:
+                        farol_dias = cls.calc_dias_uteis(dt_ref, dt_desemb)
+                    elif not is_concluido and dt_ref:
+                        farol_dias = cls.calc_dias_uteis(dt_ref)
+                    else:
+                        farol_dias = 0
 
                 if is_concluido:
                     farol_status = "concluido"
                     status_operacional = "Concluído / Desembaraçado"
-                elif farol_dias is not None and farol_dias > 5:
+                elif farol_dias > 5:
                     farol_status = "atrasado"
                     status_operacional = "Em Andamento (Atraso Operacional)"
-                elif farol_dias is not None and farol_dias > 2:
+                elif farol_dias > 2:
                     farol_status = "atencao"
                     status_operacional = "Em Andamento (Atenção / Próximo do Limite)"
                 else:

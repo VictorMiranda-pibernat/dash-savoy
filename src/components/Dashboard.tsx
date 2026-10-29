@@ -22,6 +22,7 @@ import {
   Building2, 
   MapPin, 
   Package, 
+  Box, 
   BookOpen, 
   Eye, 
   HelpCircle,
@@ -73,6 +74,7 @@ import { ProcessDetailModal } from "./ProcessDetailModal";
 import { AdminMetricsDictionaryPage } from "./AdminMetricsDictionaryPage";
 import { OperationalGuidePage } from "./OperationalGuidePage";
 import { FollowOperacionalView } from "./FollowOperacionalView";
+import { ArmazenagemView } from "./ArmazenagemView";
 import { PortosEFronteirasView } from "./PortosEFronteirasView";
 import { ViewsManagerPage } from "./ViewsManagerPage";
 import { AuditViewMappingPage } from "./AuditViewMappingPage";
@@ -242,7 +244,7 @@ export function Dashboard({
   const [currentLang, setCurrentLang] = useState<Language>(() => (userLanguage as Language) || "pt");
   const t = getTranslation(currentLang);
 
-  type DashboardTab = "visao-geral" | "follow-operacional" | "gestor-views" | "auditoria" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
+  type DashboardTab = "visao-geral" | "follow-operacional" | "armazenagem" | "gestor-views" | "auditoria" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
   const INTERNAL_TABS: DashboardTab[] = ["gestor-views", "auditoria", "dicionario", "guia-operacional"];
   const [activeTab, setActiveTab] = useState<DashboardTab>("follow-operacional");
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -675,7 +677,8 @@ export function Dashboard({
     {
       titulo: "Acompanhamento",
       itens: [
-        { id: "follow-operacional", label: "Farol Operacional", desc: "Status, prazos e alertas dos processos em andamento", icon: Activity },
+        { id: "follow-operacional", label: "Farol Operacional (SLA)", desc: "Prazos de SLA, semáforos e dias úteis dos processos", icon: Activity },
+        { id: "armazenagem", label: "Controle de Armazenagem", desc: "Estadia em recinto, períodos de armazenagem e custos extras", icon: Box },
         { id: "processos", label: "Processos", desc: "Lista completa com ficha detalhada de cada processo", icon: ClipboardList, badge: filteredProcessos.length },
       ],
     },
@@ -895,9 +898,18 @@ export function Dashboard({
           />
         )}
 
-        {/* Farol Operacional Savoy */}
+        {/* Farol Operacional Savoy (SLA) */}
         {activeTab === "follow-operacional" && (
           <FollowOperacionalView 
+            processes={rawProcessos}
+            onSelectProcess={(p) => setSelectedProcess(p)}
+            language={currentLang}
+          />
+        )}
+
+        {/* Gestão de Armazenagem & Recintos Savoy (Aba ARMAZENAGEM) */}
+        {activeTab === "armazenagem" && (
+          <ArmazenagemView 
             processes={rawProcessos}
             onSelectProcess={(p) => setSelectedProcess(p)}
             language={currentLang}
@@ -913,14 +925,16 @@ export function Dashboard({
         )}
 
         {/* Abas analíticas e tabela de processos */}
-        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && activeTab !== "gestor-views" && activeTab !== "auditoria" && (
+        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && activeTab !== "armazenagem" && activeTab !== "gestor-views" && activeTab !== "auditoria" && (
           <>
-            {/* Banner Executivo Savoy */}
-            <ExecutiveBanner 
-              processes={filteredProcessos} 
-              clientName="Savoy Indústria de Cosméticos S.A." 
-              language={currentLang} 
-            />
+            {/* Banner Executivo Savoy SOMENTE na Visão Geral */}
+            {activeTab === "visao-geral" && (
+              <ExecutiveBanner 
+                processes={filteredProcessos} 
+                clientName="Savoy Indústria de Cosméticos S.A." 
+                language={currentLang} 
+              />
+            )}
 
             {/* ============================================================
              * BARRA DE FILTROS ESTRATÉGICOS
@@ -2138,7 +2152,7 @@ export function Dashboard({
             {/* ============================================================
              * TABELA COMPLETA DE PROCESSOS (Disponível na aba "processos" ou na Visão Geral)
              * ============================================================ */}
-            {(activeTab === "processos" || activeTab === "visao-geral") && (
+            {activeTab === "processos" && (
               <div className="rounded-2xl border shadow-xl overflow-hidden" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
                 {/* Header da Tabela */}
                 <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b" style={{borderColor:'var(--border-base)'}}>
