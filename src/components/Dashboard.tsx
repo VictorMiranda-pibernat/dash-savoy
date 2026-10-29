@@ -716,6 +716,43 @@ export function Dashboard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const getTableTitleForTab = () => {
+    switch (activeTab) {
+      case "lead-time":
+        return "Processos Monitorados — Tempos de Ciclo & Lead Time";
+      case "modais-averbados":
+        return "Processos Monitorados — Modais de Transporte & Volumes CIF";
+      case "canais":
+        return "Processos Monitorados — Parametrização & Canais RFB";
+      case "portos":
+        return "Processos Monitorados — Portos & Recintos de Despacho";
+      case "produtos":
+        return "Processos Monitorados — Mercadorias & Insumos Cosméticos";
+      case "visao-geral":
+        return "Relação de Processos de Importação — Visão Consolidada Savoy";
+      case "processos":
+      default:
+        return "Relação Detalhada de Processos de Importação";
+    }
+  };
+
+  const getTableDescForTab = () => {
+    switch (activeTab) {
+      case "lead-time":
+        return "Consulte o lead time específico de trânsito, registro e desembaraço de cada processo da Savoy";
+      case "modais-averbados":
+        return "Visualize as vias de transporte, valores CIF em dólar/reais e contêineres de cada operação";
+      case "canais":
+        return "Acompanhe os canais de conferência aduaneira (Verde, Amarelo, Vermelho) e datas de liberação";
+      case "portos":
+        return "Relação de processos por recinto alfandegado, porto marítimo, fronteira seca ou aeroporto";
+      case "produtos":
+        return "Lista de processos por insumo cosmético, matéria-prima e fornecedor internacional";
+      default:
+        return "Clique em qualquer processo para visualizar a ficha completa com timeline dos 7 marcos operacionais";
+    }
+  };
+
   return (
     <div className="min-h-screen flex text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950" style={{background:'var(--bg-page)'}}>
 
@@ -2150,23 +2187,41 @@ export function Dashboard({
             )}
 
             {/* ============================================================
-             * TABELA COMPLETA DE PROCESSOS (Disponível na aba "processos" ou na Visão Geral)
+             * TABELA COMPLETA DE PROCESSOS (Presente em todas as páginas analíticas)
              * ============================================================ */}
-            {activeTab === "processos" && (
-              <div className="rounded-2xl border shadow-xl overflow-hidden" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+            {(activeTab === "processos" || activeTab === "visao-geral" || activeTab === "lead-time" || activeTab === "modais-averbados" || activeTab === "canais" || activeTab === "portos" || activeTab === "produtos") && (
+              <div className="rounded-2xl border shadow-xl overflow-hidden mt-6" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
                 {/* Header da Tabela */}
                 <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b" style={{borderColor:'var(--border-base)'}}>
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-blue-400" />
-                      <span>Relação Detalhada de Processos de Importação</span>
+                      <Layers className="w-4 h-4 text-amber-400" />
+                      <span>{getTableTitleForTab()}</span>
                     </h3>
                     <p className="text-xs text-slate-400">
-                      Clique em qualquer processo para visualizar a ficha completa com timeline dos 7 marcos operacionais
+                      {getTableDescForTab()}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const csvHeader = "Processo;PO Savoy;Via;Porto;Mercadoria;Canal;Documento;Registro DI;Desembaraco;Lead Time;Status\n";
+                        const csvRows = filteredProcessos.slice(0, 500).map(p => 
+                          `"${p.numeroProcesso}";"${p.refCliente || ''}";"${p.viaTransporte || ''}";"${p.portoFronteira || ''}";"${(p.produto || '').replace(/"/g, '')}";"${p.canalRfb || ''}";"${p.diNumero || ''}";"${p.dataRegistroDi || ''}";"${p.dataDesembaraco || ''}";${p.leadTimeTotalDias || 0};"${p.statusAduaneiro || ''}"`
+                        ).join("\n");
+                        const blob = new Blob([csvHeader + csvRows], { type: "text/csv;charset=utf-8;" });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.download = `processos_savoy_${activeTab}_${new Date().toISOString().slice(0, 10)}.csv`;
+                        a.click();
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Exportar CSV</span>
+                    </button>
                     <span className="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
                       Exibindo <strong className="text-white">{paginatedProcessos.length}</strong> de <strong className="text-white">{filteredProcessos.length}</strong>
                     </span>
