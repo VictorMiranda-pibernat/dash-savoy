@@ -14,7 +14,7 @@ ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
 ENV GOOGLE_CLOUD_PROJECT=warehouse-pibernat
 
-# Install system dependencies if needed
+# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
@@ -28,7 +28,7 @@ COPY server.py ./
 COPY bigquery_service.py ./
 COPY savoy_sla_rules.json ./
 COPY savoy_armazenagem_rules.json ./
-COPY "FAROL BI OPERACIONAL - SAVOY .xlsx" ./
+COPY farol_bi_operacional_savoy.xlsx ./
 
 # Copy compiled frontend from Stage 1
 COPY --from=frontend-builder /app/dist ./dist
