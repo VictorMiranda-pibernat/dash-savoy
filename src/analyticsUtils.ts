@@ -1,6 +1,6 @@
 import type { 
-  PmiProcessItem, 
-  PmiDashboardData, 
+  SavoyProcessItem, 
+  SavoyDashboardData, 
   ModalMonthlyData, 
   CanalDistribution, 
   PortoDistribution, 
@@ -21,7 +21,7 @@ export function dateDiffDays(d1Str?: string, d2Str?: string): number | null {
 }
 
 // 1. Lead Time Total por Processo Helper
-export const calcProcessTotalLeadTime = (p: PmiProcessItem): number => {
+export const calcProcessTotalLeadTime = (p: SavoyProcessItem): number => {
   if (p.leadTimeTotalDias !== undefined && p.leadTimeTotalDias !== null) {
     return p.leadTimeTotalDias;
   }
@@ -35,7 +35,7 @@ export const calcProcessTotalLeadTime = (p: PmiProcessItem): number => {
 };
 
 // 2. Lead Time por Etapa
-export const calcProcessStageLeadTime = (p: PmiProcessItem, stage: number): number => {
+export const calcProcessStageLeadTime = (p: SavoyProcessItem, stage: number): number => {
   if (stage === 1) {
     // Embarque -> Chegada
     return dateDiffDays(p.dataEmbarque, p.dataChegada) ?? (p.viaTransporte === "Marítimo" ? 14 : 3);
@@ -55,12 +55,12 @@ export const calcProcessStageLeadTime = (p: PmiProcessItem, stage: number): numb
   return 0;
 };
 
-export const computeLeadTimeStageAnalytics = (processos: PmiProcessItem[]) => {
+export const computeLeadTimeStageAnalytics = (processos: SavoyProcessItem[]) => {
   return computeDashboardDataFromProcesses(processos).leadTimeEtapas;
 };
 
-// 3. Função Principal: Computa Agregações e KPIs a partir dos Processos PMI
-export function computeDashboardDataFromProcesses(processos: PmiProcessItem[]): PmiDashboardData {
+// 3. Função Principal: Computa Agregações e KPIs a partir dos Processos Savoy
+export function computeDashboardDataFromProcesses(processos: SavoyProcessItem[]): SavoyDashboardData {
   if (!processos || processos.length === 0) {
     return {
       kpis: {
@@ -376,7 +376,7 @@ export function computeDashboardDataFromProcesses(processos: PmiProcessItem[]): 
   // Integridade Cadastral dos Campos do BigQuery
   const integridadeDados = [
     { campo: "NUMERO (Processo Pibernat)", preenchidos: total, total, percentual: 100, categoria: "Identificação" },
-    { campo: "REF_PMI (Referência / PO Cliente)", preenchidos: processos.filter(p => p.refPmi).length, total, percentual: Number(((processos.filter(p => p.refPmi).length / total) * 100).toFixed(1)), categoria: "Identificação" },
+    { campo: "PO Savoy / Referência do Cliente", preenchidos: processos.filter(p => p.refCliente || p.refCliente).length, total, percentual: Number(((processos.filter(p => p.refCliente || p.refCliente).length / total) * 100).toFixed(1)), categoria: "Identificação" },
     { campo: "VIA_DE_TRANSPORTE (Modal)", preenchidos: total, total, percentual: 100, categoria: "Logística" },
     { campo: "PORTO_FRONTEIRA (Recinto)", preenchidos: processos.filter(p => p.portoFronteira && p.portoFronteira !== "None").length, total, percentual: Number(((processos.filter(p => p.portoFronteira && p.portoFronteira !== "None").length / total) * 100).toFixed(1)), categoria: "Logística" },
     { campo: "PRODUTO (Mercadoria)", preenchidos: processos.filter(p => p.produto && p.produto.trim() !== "").length, total, percentual: Number(((processos.filter(p => p.produto && p.produto.trim() !== "").length / total) * 100).toFixed(1)), categoria: "Comercial" },

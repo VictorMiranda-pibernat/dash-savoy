@@ -1,0 +1,54 @@
+[
+  {
+    "modal": "Maritimo",
+    "recinto": "FCL",
+    "periodos_dias": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+    ]
+  },
+  {
+    "modal": "Maritimo",
+    "recinto": "LCL",
+    "periodos_dias": [
+      7.0,
+      14.0,
+      21.0,
+      7.0,
+      7.0,
+      7.0,
+      7.0
+    ]
+  },
+  {
+    "modal": "Aéreo",
+    "recinto": "ALL",
+    "periodos_dias": [
+      2.0,
+      3.0,
+      5.0,
+      10.0,
+      10.0,
+      10.0,
+      10.0
+    ]
+  },
+  {
+    "modal": "Rodoviário",
+    "recinto": "ALL",
+    "periodos_dias": [
+      "0,25 (6h)",
+      "0,25 (6h)",
+      "0,25 (6h)",
+      "0,25 (6h)",
+      "0,25 (6h)",
+      "0,25 (6h)",
+      "0,25 (6h)"
+    ]
+  }
+]

@@ -1,6 +1,12 @@
 node_modules
 .git
+.github
+dist
+scratch
+*.log
+__pycache__
+*.pyc
 .env
-.env.local
+.env.*
 .DS_Store
-npm-debug.log
+Thumbs.db

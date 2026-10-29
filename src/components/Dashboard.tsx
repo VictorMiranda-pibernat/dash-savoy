@@ -60,8 +60,8 @@ import {
   ComposedChart,
   LabelList
 } from "recharts";
-import { generateMockPmiData } from "../mockPmiData";
-import type { PmiProcessItem, PmiDashboardData, PmiFilterOptions, ModalType } from "../types";
+import { generateMockSavoyData } from "../mockSavoyData";
+import type { SavoyProcessItem, SavoyDashboardData, SavoyFilterOptions, ModalType } from "../types";
 import { KpiCard } from "./KpiCard";
 import { ExecutiveBanner } from "./ExecutiveBanner";
 import { ProcessDetailModal } from "./ProcessDetailModal";
@@ -69,6 +69,7 @@ import { AdminMetricsDictionaryPage } from "./AdminMetricsDictionaryPage";
 import { OperationalGuidePage } from "./OperationalGuidePage";
 import { FollowOperacionalView } from "./FollowOperacionalView";
 import { PortosEFronteirasView } from "./PortosEFronteirasView";
+import { ViewsManagerPage } from "./ViewsManagerPage";
 import { 
   CustomGlassTooltip, 
   CustomRankingTooltip, 
@@ -235,18 +236,18 @@ export function Dashboard({
   const [currentLang, setCurrentLang] = useState<Language>(() => (userLanguage as Language) || "pt");
   const t = getTranslation(currentLang);
 
-  const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario">("visao-geral");
-  const [selectedProcess, setSelectedProcess] = useState<PmiProcessItem | null>(null);
+  const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "gestor-views" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario">("follow-operacional");
+  const [selectedProcess, setSelectedProcess] = useState<SavoyProcessItem | null>(null);
   const [volumetriaChartType, setVolumetriaChartType] = useState<"bar" | "area">("bar");
 
-  // Estados de dados da API BigQuery
-  const [dashboardData, setDashboardData] = useState<PmiDashboardData | null>(null);
+  // Estados de dados da API BigQuery (Savoy)
+  const [dashboardData, setDashboardData] = useState<SavoyDashboardData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFromBigQuery, setIsFromBigQuery] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
   // Estados de Filtros
-  const [filtros, setFiltros] = useState<PmiFilterOptions>({
+  const [filtros, setFiltros] = useState<SavoyFilterOptions>({
     periodoAno: "TODOS",
     periodoMes: "TODOS",
     viaTransporte: "TODOS",
@@ -263,25 +264,26 @@ export function Dashboard({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(15);
 
-  // Busca de Dados no Servidor Express / BigQuery
+  // Busca de Dados no Servidor Python FastAPI / BigQuery
   const loadData = async (forceRefresh = false) => {
     if (forceRefresh) setIsRefreshing(true);
     else setIsLoading(true);
 
     try {
-      const url = `/api/pmi/kpis${forceRefresh ? '?refresh=true' : ''}`;
+      const url = `/api/savoy/dashboard${forceRefresh ? '?refresh=true' : ''}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      if (json.success && json.data) {
-        setDashboardData(json.data);
-        setIsFromBigQuery(Boolean(json.fromBigQuery));
+      const payload = json.data ? json.data : json;
+      if (payload && payload.kpis) {
+        setDashboardData(payload);
+        setIsFromBigQuery(Boolean(payload.fromBigQuery));
       } else {
         throw new Error("Resposta inválida");
       }
     } catch (err) {
-      console.warn("⚠️ Falha ao carregar API PMI, utilizando mock:", err);
-      const mock = generateMockPmiData();
+      console.warn("⚠️ Falha ao carregar API Savoy, utilizando fallback local:", err);
+      const mock = generateMockSavoyData();
       setDashboardData(mock);
       setIsFromBigQuery(false);
     } finally {
@@ -395,7 +397,7 @@ export function Dashboard({
 
       // Busca Textual
       if (searchLower) {
-        const rowText = `${p.numeroProcesso} ${p.refPmi} ${p.produto} ${p.diNumero || ''} ${p.conhecimento || ''} ${p.portoFronteira} ${p.fabricante || ''}`.toLowerCase();
+        const rowText = `${p.numeroProcesso} ${p.refCliente} ${p.produto} ${p.diNumero || ''} ${p.conhecimento || ''} ${p.portoFronteira} ${p.fabricante || ''}`.toLowerCase();
         if (!rowText.includes(searchLower)) return false;
       }
 
@@ -560,7 +562,7 @@ export function Dashboard({
 
     const headers = [
       "Processo Pibernat",
-      "Ref PMI",
+      "PO Savoy / Ref",
       "Via de Transporte",
       "Porto / Fronteira",
       "Filial Pibernat",
@@ -585,7 +587,7 @@ export function Dashboard({
 
     const rows = filteredProcessos.map(p => [
       `"${p.numeroProcesso || ''}"`,
-      `"${p.refPmi || ''}"`,
+      `"${p.refCliente || ''}"`,
       `"${p.viaTransporte || ''}"`,
       `"${p.portoFronteira || ''}"`,
       `"${p.filial || ''}"`,
@@ -613,7 +615,7 @@ export function Dashboard({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `PMI_Foods_Importacao_KPIs_${new Date().toISOString().split("T")[0]}.csv`);
+    link.setAttribute("download", `Savoy_Importacao_KPIs_${new Date().toISOString().split("T")[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -628,15 +630,15 @@ export function Dashboard({
           <div className="w-10 h-10 border-4 border-indigo-500/30 border-b-indigo-500 rounded-full animate-spin absolute inset-0 m-auto" />
         </div>
         <div className="text-center space-y-1">
-          <h2 className="text-lg font-bold text-white tracking-wide">Carregando Dashboard PMI Foods...</h2>
-          <p className="text-xs text-slate-400 font-mono">Conectando a BigQuery: warehouse-pibernat.Clientes_impo.PMI_FCOMEX_IMPO</p>
+          <h2 className="text-lg font-bold text-white tracking-wide">Carregando Dashboard Savoy...</h2>
+          <p className="text-xs text-slate-400 font-mono">Conectando a BigQuery: warehouse-pibernat (consultas_programadas + SPA)</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen text-slate-100 font-sans selection:bg-blue-600 selection:text-white" style={{background:'var(--bg-page)'}}>
+    <div className="min-h-screen text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950" style={{background:'var(--bg-page)'}}>
       
       {/* ============================================================
        * HEADER PRINCIPAL
@@ -644,7 +646,7 @@ export function Dashboard({
       <header className="sticky top-0 z-40 backdrop-blur-xl border-b transition-colors" style={{background:'var(--glass-bg)', borderColor:'var(--border-base)'}}>
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           
-          {/* Logos Oficiais Pibernat & PMI Foods */}
+          {/* Logos Oficiais Pibernat & Savoy Indústria de Cosméticos */}
           <div className="flex items-center gap-3.5 flex-wrap">
             <div className="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/70 shadow-sm shrink-0">
               <a 
@@ -661,19 +663,16 @@ export function Dashboard({
                 />
               </a>
               <span className="text-slate-600 font-bold text-xs">✕</span>
-              <a 
-                href="https://www.pmifoods.com/pt/empresa/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="PMI Foods - www.pmifoods.com"
-                className="hover:opacity-80 transition-opacity flex items-center"
+              <div 
+                title="Savoy Indústria de Cosméticos S.A."
+                className="flex items-center"
               >
                 <img 
-                  src={theme === "dark" ? "/pmi_logo_white.svg" : "/pmi_logo.svg"} 
-                  alt="PMI Foods" 
+                  src={theme === "dark" ? "/savoy_logo_white.svg" : "/savoy_logo.svg"} 
+                  alt="Savoy Indústria de Cosméticos" 
                   className="h-7 w-auto object-contain" 
                 />
-              </a>
+              </div>
             </div>
 
             <div>
@@ -682,8 +681,8 @@ export function Dashboard({
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold">
                   LOGÍSTICA
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
-                  PMI FOODS
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
+                  SAVOY COSMÉTICOS
                 </span>
                 <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -745,7 +744,7 @@ export function Dashboard({
             {/* Perfil Operacional */}
             <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
               <div className="hidden lg:block text-right">
-                <span className="text-xs font-bold text-white block truncate max-w-[140px]">{userName || userLogin || "PMI Foods"}</span>
+                <span className="text-xs font-bold text-white block truncate max-w-[140px]">{userName || userLogin || "Savoy Indústria de Cosméticos"}</span>
                 <span className="text-[10px] font-mono text-slate-400 block">{userRole === "operacao" ? "Equipe Operacional" : "Supply Chain"}</span>
               </div>
             </div>
@@ -757,16 +756,16 @@ export function Dashboard({
          * BARRA DE NAVEGAÇÃO DE ABAS
          * ============================================================ */}
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 pb-2">
-          {/* Abas Operacionais Principais */}
+          {/* Abas Operacionais Principais Savoy */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             {[
-              { id: "visao-geral", label: "Visão Geral", icon: BarChart3 },
-              { id: "follow-operacional", label: "Follow Diário", icon: ClipboardList },
+              { id: "follow-operacional", label: "Farol Operacional Savoy", icon: Clock },
+              { id: "visao-geral", label: "Visão Geral & KPIs", icon: BarChart3 },
+              { id: "gestor-views", label: "Gestor de Views (Looker)", icon: Database },
               { id: "lead-time", label: "Tempos de Ciclo", icon: Clock },
               { id: "modais-averbados", label: "Modais & Volumes", icon: Truck },
               { id: "canais", label: "Parametrização RFB", icon: ShieldCheck },
-              { id: "portos", label: "Portos & Fronteiras", icon: MapPin },
-              { id: "produtos", label: "Produtos & Fabricantes", icon: Package },
+              { id: "portos", label: "Portos & Recintos", icon: MapPin },
               { id: "processos", label: `Processos (${filteredProcessos.length})`, icon: Layers },
             ].map(tab => {
               const Icon = tab.icon;
@@ -777,11 +776,11 @@ export function Dashboard({
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
+                      ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-slate-500'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -791,28 +790,40 @@ export function Dashboard({
           {/* Documentação e Fichas Técnicas (Discreto na Direita) */}
           <div className="flex items-center gap-1.5 pl-3 border-l border-slate-800 shrink-0">
             <button
+              onClick={() => setActiveTab("gestor-views")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                activeTab === "gestor-views"
+                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
+                  : 'text-amber-400 hover:text-amber-300 hover:bg-slate-900/60'
+              }`}
+              title="Gestor de Fontes Conectadas do BigQuery (Estilo Looker Studio)"
+            >
+              <Database className="w-3.5 h-3.5 text-amber-400" />
+              <span>Gestor de Views</span>
+            </button>
+            <button
               onClick={() => setActiveTab("dicionario")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === "dicionario"
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-indigo-300 hover:bg-slate-900/60'
+                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
+                  : 'text-slate-400 hover:text-amber-300 hover:bg-slate-900/60'
               }`}
-              title="Fichas Técnicas dos Indicadores PMI Foods"
+              title="Fichas Técnicas dos Indicadores Savoy"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Fichas Técnicas dos KPIs</span>
+              <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
+              <span>Dicionário de KPIs</span>
             </button>
             <button
               onClick={() => setActiveTab("guia-operacional")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
                 activeTab === "guia-operacional"
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-indigo-300 hover:bg-slate-900/60'
+                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
+                  : 'text-slate-400 hover:text-amber-300 hover:bg-slate-900/60'
               }`}
               title="Guia do Usuário"
             >
               <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-              <span>Guia do Cliente</span>
+              <span>Guia Savoy</span>
             </button>
           </div>
         </div>
@@ -823,7 +834,19 @@ export function Dashboard({
        * ============================================================ */}
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-        {/* Se a aba atual for uma das páginas de documentação ou follow operacional */}
+        {/* Gestor de Views & Fontes de Dados Conectadas (Estilo Looker Studio) */}
+        {activeTab === "gestor-views" && (
+          <ViewsManagerPage 
+            views={dashboardData?.viewsManager?.viewsConectadas || []}
+            relacionamentos={dashboardData?.viewsManager?.relacionamentos || []}
+            metricMappings={dashboardData?.viewsManager?.metricMappings || []}
+            slaRules={dashboardData?.viewsManager?.slaRules || []}
+            armazenagemRules={dashboardData?.viewsManager?.armazenagemRules || []}
+            onBackToDashboard={() => setActiveTab("follow-operacional")}
+          />
+        )}
+
+        {/* Farol Operacional Savoy */}
         {activeTab === "follow-operacional" && (
           <FollowOperacionalView 
             processes={rawProcessos}
@@ -833,7 +856,7 @@ export function Dashboard({
         )}
 
         {activeTab === "dicionario" && (
-          <AdminMetricsDictionaryPage onBack={() => setActiveTab("visao-geral")} language={currentLang} />
+          <AdminMetricsDictionaryPage onBack={() => setActiveTab("follow-operacional")} language={currentLang} />
         )}
 
         {activeTab === "guia-operacional" && (
@@ -841,12 +864,12 @@ export function Dashboard({
         )}
 
         {/* Abas analíticas e tabela de processos */}
-        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && (
+        {activeTab !== "dicionario" && activeTab !== "guia-operacional" && activeTab !== "follow-operacional" && activeTab !== "gestor-views" && (
           <>
-            {/* Banner Executivo PMI Foods */}
+            {/* Banner Executivo Savoy */}
             <ExecutiveBanner 
               processes={filteredProcessos} 
-              clientName="PMI Foods • Operações de Importação" 
+              clientName="Savoy Indústria de Cosméticos S.A." 
               language={currentLang} 
             />
 
@@ -1014,7 +1037,7 @@ export function Dashboard({
                       setFiltros(prev => ({ ...prev, busca: e.target.value }));
                       setCurrentPage(1);
                     }}
-                    placeholder="Buscar por número do processo (ex: SBJI2551852), Ref. PMI, produto, DI, CRT/BL, fabricante..."
+                    placeholder="Buscar por número do processo (ex: SBJI2551852), PO Savoy, produto, DI, CRT/BL, fabricante..."
                     className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-700/80 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-blue-500 transition-all"
                   />
                   {filtros.busca && (
@@ -2007,7 +2030,7 @@ export function Dashboard({
                           <span className="font-mono">Fluxo Contínuo</span>
                         </div>
                         <p className="text-[11px] text-slate-300 leading-relaxed">
-                          A PMI Foods e a Pibernat já realizam operações via Nova DUIMP com Catálogo de Produtos e integração com LPCO, reduzindo o tempo de desembaraço em até 40%.
+                          A Savoy e a Pibernat já realizam operações via Nova DUIMP com Catálogo de Produtos e integração com LPCO, reduzindo o tempo de desembaraço em até 40%.
                         </p>
                       </div>
                     </div>
@@ -2093,9 +2116,9 @@ export function Dashboard({
                     <thead>
                       <tr className="border-b font-mono text-[11px] uppercase tracking-wider text-slate-400" style={{borderColor:'var(--border-base)', background:'var(--bg-card-alt)'}}>
                         <th className="py-3 px-3.5">Processo Pibernat</th>
-                        <th className="py-3 px-3.5">Ref. PMI</th>
+                        <th className="py-3 px-3.5">PO Savoy / Ref.</th>
                         <th className="py-3 px-3.5">Via</th>
-                        <th className="py-3 px-3.5">Porto / Fronteira</th>
+                        <th className="py-3 px-3.5">Porto / Recinto</th>
                         <th className="py-3 px-3.5">Mercadoria</th>
                         <th className="py-3 px-3.5">Canal RFB</th>
                         <th className="py-3 px-3.5">Documento</th>
@@ -2124,11 +2147,16 @@ export function Dashboard({
                             <td className="py-3 px-3.5 font-mono font-bold text-white group-hover:text-blue-400 transition-colors">
                               {p.numeroProcesso}
                             </td>
-                            <td className="py-3 px-3.5 font-mono text-slate-300">
-                              <div>{p.refPmi}</div>
-                              {p.statusLpco && (
-                                <span className="inline-flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold mt-0.5" title={`LPCO: ${p.statusLpco} • ${p.parecerOperacional || ''}`}>
-                                  Follow: {p.statusLpco}
+                            <td className="py-3 px-3.5 font-mono text-amber-300 font-bold">
+                              <div>{p.refCliente || p.refCliente || "-"}</div>
+                              {p.farolStatus && (
+                                <span className={`inline-flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.5 rounded border font-bold mt-0.5 ${
+                                  p.farolStatus === 'no_prazo' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
+                                  p.farolStatus === 'atencao' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30' :
+                                  p.farolStatus === 'atrasado' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30' :
+                                  'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                                }`}>
+                                  Farol: {p.farolStatus}
                                 </span>
                               )}
                             </td>
@@ -2237,10 +2265,10 @@ export function Dashboard({
       {/* Rodapé Corporativo */}
       <footer className="border-t mt-12 py-6 text-center text-xs font-mono text-slate-500" style={{borderColor:'var(--border-base)', background:'var(--bg-header)'}}>
         <div className="max-w-[1600px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© 2026 Pibernat Logística & PMI Foods — Todos os direitos reservados.</span>
-          <span className="flex items-center gap-1.5 text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            Painel Executivo de Gestão & Indicadores de Importação • PMI Foods
+          <span>© 2026 Pibernat Logística & Savoy Indústria de Cosméticos S.A. — Todos os direitos reservados.</span>
+          <span className="flex items-center gap-1.5 text-amber-400">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            Painel de Controle Operacional & Farol de Importação • Savoy
           </span>
         </div>
       </footer>

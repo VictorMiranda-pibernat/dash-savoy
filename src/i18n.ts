@@ -1,19 +1,19 @@
-// Dicionário de Internacionalização (PT-BR e ES) para Dashboard PMI Foods - Importação Pibernat Logística
+// Dicionário de Internacionalização (PT-BR e ES) para Dashboard Savoy - Importação Pibernat Logística
 
 export type Language = "pt" | "es";
 
 export const translations = {
   pt: {
     // Header & Sessão
-    portalTitleClient: "Painel de Gestão e KPIs de Importação | PMI Foods",
-    portalTitleOperation: "Torre de Controle Operacional & KPIs de Importação",
-    portalTitleCac: "Panel de Gestión y KPIs de Importación | PMI Foods",
+    portalTitleClient: "Painel de Controle Operacional & Farol | Savoy",
+    portalTitleOperation: "Torre de Controle Operacional & Farol Savoy",
+    portalTitleCac: "Painel de Controle Operacional & Farol | Savoy",
     viewClient: "Visão Executiva",
     viewOperation: "Visão Operação",
     slaStandards: "Mapeamento BigQuery",
     operationalGuide: "Guia Operacional",
     presentation: "Apresentação",
-    viewAudit: "Auditoria FComex",
+    viewAudit: "Gestor de Views (Looker)",
     exportCsv: "Exportar CSV",
     exportCsvTooltip: "Exportar processos filtrados para CSV",
     logout: "Sair",
@@ -33,7 +33,7 @@ export const translations = {
     tabIncidents: "Canais RFB & Ocorrências",
     tabOperationalGuide: "Guia & Dicionário",
     tabDictionary: "Dicionário de Campos",
-    tabAudit: "Auditoria BigQuery",
+    tabAudit: "Gestor de Views (Looker Studio)",
 
     // Banner Executivo
     executiveSummary: "Resumo Operacional de Importação",
@@ -56,7 +56,7 @@ export const translations = {
     demurrageAndDetention: "Saída do Recinto",
     days: "dias",
     tons: "ton",
-    officialCutoff: "Base: Clientes_impo.PMI_FCOMEX_IMPO",
+    officialCutoff: "Base: warehouse-pibernat (consultas_programadas + SPA)",
 
     // Filtros
     filtersTitle: "Filtros de Importação & Janela Temporal",
@@ -100,7 +100,7 @@ export const translations = {
     allDdl: "Todos (DI e DUIMP)",
     fulfilled: "DI",
     expired: "DUIMP",
-    searchPlaceholder: "Buscar por número, ref PMI, produto, DI, CRT/BL, fabricante...",
+    searchPlaceholder: "Buscar por número, PO Savoy, produto, DI, exportador...",
 
     // Cards de KPIs
     kpiTotalProcesses: "Total de Processos de Importação",
@@ -112,7 +112,7 @@ export const translations = {
 
     // Tabela e Detalhes
     processNumber: "Processo Pibernat",
-    pmiRef: "Ref. PMI",
+    refCliente: "PO Savoy",
     via: "Via",
     portBorder: "Porto / Fronteira",
     merchandise: "Mercadoria",
@@ -139,15 +139,15 @@ export const translations = {
   },
   es: {
     // Header & Sessão
-    portalTitleClient: "Panel de Gestión y KPIs de Importación | PMI Foods",
-    portalTitleOperation: "Torre de Control Operacional & KPIs de Importación",
-    portalTitleCac: "Panel de Gestión y KPIs de Importación | PMI Foods",
+    portalTitleClient: "Panel de Control Operacional & Semáforo | Savoy",
+    portalTitleOperation: "Torre de Control Operacional & Semáforo Savoy",
+    portalTitleCac: "Panel de Control Operacional & Semáforo | Savoy",
     viewClient: "Visión Ejecutiva",
     viewOperation: "Visión Operación",
     slaStandards: "Mapeo BigQuery",
     operationalGuide: "Guía Operacional",
     presentation: "Presentación",
-    viewAudit: "Auditoría FComex",
+    viewAudit: "Gestor de Views (Looker)",
     exportCsv: "Exportar CSV",
     exportCsvTooltip: "Exportar procesos filtrados a CSV",
     logout: "Cerrar Sesión",
@@ -167,7 +167,7 @@ export const translations = {
     tabIncidents: "Canales RFB e Incidencias",
     tabOperationalGuide: "Guía y Diccionario",
     tabDictionary: "Diccionario de Campos",
-    tabAudit: "Auditoría BigQuery",
+    tabAudit: "Gestor de Views (Looker Studio)",
 
     // Banner Executivo
     executiveSummary: "Resumen Operacional de Importación",
@@ -190,7 +190,7 @@ export const translations = {
     demurrageAndDetention: "Salida del Recinto",
     days: "días",
     tons: "ton",
-    officialCutoff: "Base: Clientes_impo.PMI_FCOMEX_IMPO",
+    officialCutoff: "Base: warehouse-pibernat (consultas_programadas + SPA)",
 
     // Filtros
     filtersTitle: "Filtros de Importación y Ventana Temporal",
@@ -234,7 +234,7 @@ export const translations = {
     allDdl: "Todos (DI y DUIMP)",
     fulfilled: "DI",
     expired: "DUIMP",
-    searchPlaceholder: "Buscar por número, ref PMI, producto, DI, CRT/BL, fabricante...",
+    searchPlaceholder: "Buscar por número, PO Savoy, producto, DI, exportador...",
 
     // Cards de KPIs
     kpiTotalProcesses: "Total de Procesos de Importación",
@@ -246,7 +246,7 @@ export const translations = {
 
     // Tabela e Detalhes
     processNumber: "Proceso Pibernat",
-    pmiRef: "Ref. PMI",
+    refCliente: "PO Savoy",
     via: "Vía",
     portBorder: "Puerto / Frontera",
     merchandise: "Mercancía",

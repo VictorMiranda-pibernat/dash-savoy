@@ -178,7 +178,7 @@ export function formatProdutoChartLabel(name: string): string {
   if (!name) return "Outros";
   let clean = name.trim();
 
-  // Tratamentos específicos para termos comuns da PMI Foods
+  // Tratamentos específicos para termos comuns da Savoy Indústria de Cosméticos
   if (/CORA[ÇC][AÃ]O|CORA/i.test(clean) && /FRANGO/i.test(clean)) return "Coração de Frango";
   if (/LEITE EM P[OÓ]/i.test(clean) && /INTEGRAL/i.test(clean)) return "Leite em Pó Integral";
   if (/LEITE EM P[OÓ]/i.test(clean) && /DESNAT/i.test(clean)) return "Leite em Pó Desnatado";

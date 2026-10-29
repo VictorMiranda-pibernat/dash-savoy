@@ -16,15 +16,19 @@ import {
   MessageSquare,
   ShieldCheck,
   Truck,
+  Ship,
+  Plane,
+  Box,
+  Receipt,
   X
 } from "lucide-react";
-import { FOLLOW_PMI_RECORDS, FollowPmiItem } from "../followPmiData";
-import type { PmiProcessItem } from "../types";
+import type { SavoyProcessItem } from "../types";
+import { formatDatePtBr, formatNumberBr } from "../utils";
 import { Language, getTranslation } from "../i18n";
 
 interface FollowOperacionalViewProps {
-  processes: PmiProcessItem[];
-  onSelectProcess?: (process: PmiProcessItem) => void;
+  processes: SavoyProcessItem[];
+  onSelectProcess?: (process: SavoyProcessItem) => void;
   language?: Language;
 }
 
@@ -35,506 +39,389 @@ export function FollowOperacionalView({
 }: FollowOperacionalViewProps) {
   const t = getTranslation(language);
 
-  // Estados de Filtro do Follow
+  // Estados de Filtro
   const [busca, setBusca] = useState<string>("");
-  const [filtroStatusLpco, setFiltroStatusLpco] = useState<string>("TODOS");
-  const [filtroCanalInspecao, setFiltroCanalInspecao] = useState<string>("TODOS");
-  const [filtroFronteira, setFiltroFronteira] = useState<string>("TODOS");
-  const [filtroExportador, setFiltroExportador] = useState<string>("TODOS");
+  const [filtroFarol, setFiltroFarol] = useState<string>("TODOS");
+  const [filtroCanal, setFiltroCanal] = useState<string>("TODOS");
+  const [filtroModal, setFiltroModal] = useState<string>("TODOS");
+  const [filtroPorto, setFiltroPorto] = useState<string>("TODOS");
 
-  // Dicionário de Processos BigQuery indexados por número da Ref PMI para correlação instantânea
-  const processesByRef = useMemo(() => {
-    const map = new Map<string, PmiProcessItem>();
-    processes.forEach(p => {
-      if (p.refPmi) {
-        // Normaliza extraindo dígitos (ex: "PMI 893920" -> "893920", "IMP893920" -> "893920")
-        const digits = p.refPmi.replace(/\D/g, "");
-        if (digits) {
-          map.set(digits, p);
-        }
-        map.set(p.refPmi.trim().toUpperCase(), p);
-      }
-      if (p.lpcoNumero) {
-        map.set(p.lpcoNumero.trim().toUpperCase(), p);
-      }
-    });
-    return map;
+  // Estatísticas Rápidas do Farol
+  const stats = useMemo(() => {
+    const noPrazo = processes.filter(p => p.farolStatus === "no_prazo").length;
+    const atencao = processes.filter(p => p.farolStatus === "atencao").length;
+    const atrasado = processes.filter(p => p.farolStatus === "atrasado").length;
+    const concluidos = processes.filter(p => p.farolStatus === "concluido").length;
+    const containersTotal = processes.reduce((acc, p) => acc + (p.containers?.length || 0), 0);
+    const demurrageRisks = processes.reduce((acc, p) => acc + (p.containers?.filter(c => c.isDemurrage)?.length || 0), 0);
+
+    return { noPrazo, atencao, atrasado, concluidos, containersTotal, demurrageRisks };
   }, [processes]);
 
-  // Enriquecer registros de follow com processo correlacionado do BigQuery
-  const enrichedFollowRecords = useMemo(() => {
-    return FOLLOW_PMI_RECORDS.map(item => {
-      const matchedProcess = processesByRef.get(item.refNumero) || 
-                             processesByRef.get(item.refPmiOriginal.trim().toUpperCase()) ||
-                             processesByRef.get(item.lpco.trim().toUpperCase());
-      return {
-        ...item,
-        matchedProcess
-      };
-    });
-  }, [processesByRef]);
-
-  // Listas Dinâmicas de Opções para Filtros
+  // Opções Dinâmicas para Dropdowns
   const options = useMemo(() => {
-    const statuses = new Set<string>();
+    const portos = new Set<string>();
     const canais = new Set<string>();
-    const fronteiras = new Set<string>();
-    const exportadores = new Set<string>();
 
-    FOLLOW_PMI_RECORDS.forEach(r => {
-      if (r.statusLpco) statuses.add(r.statusLpco);
-      if (r.canalInspecao) canais.add(r.canalInspecao);
-      if (r.fronteira) fronteiras.add(r.fronteira);
-      if (r.exportador) exportadores.add(r.exportador);
+    processes.forEach(p => {
+      if (p.portoFronteira) portos.add(p.portoFronteira);
+      if (p.canalRfb) canais.add(p.canalRfb);
     });
 
     return {
-      statuses: Array.from(statuses).sort(),
-      canais: Array.from(canais).sort(),
-      fronteiras: Array.from(fronteiras).sort(),
-      exportadores: Array.from(exportadores).sort()
+      portos: Array.from(portos).sort(),
+      canais: Array.from(canais).sort()
     };
-  }, []);
+  }, [processes]);
 
-  // Filtragem dos registros
-  const filteredRecords = useMemo(() => {
-    const searchLower = busca.trim().toLowerCase();
+  // Filtragem dos Processos
+  const filteredProcesses = useMemo(() => {
+    return processes.filter(p => {
+      // Busca geral
+      if (busca) {
+        const b = busca.toLowerCase();
+        const match = 
+          (p.numeroProcesso || "").toLowerCase().includes(b) ||
+          (p.refCliente || "").toLowerCase().includes(b) ||
+          (p.diNumero || "").toLowerCase().includes(b) ||
+          (p.exportador || "").toLowerCase().includes(b) ||
+          (p.produto || "").toLowerCase().includes(b) ||
+          (p.portoFronteira || "").toLowerCase().includes(b);
+        if (!match) return false;
+      }
 
-    return enrichedFollowRecords.filter(item => {
-      if (filtroStatusLpco !== "TODOS" && item.statusLpco !== filtroStatusLpco) return false;
-      if (filtroCanalInspecao !== "TODOS" && item.canalInspecao !== filtroCanalInspecao) return false;
-      if (filtroFronteira !== "TODOS" && item.fronteira !== filtroFronteira) return false;
-      if (filtroExportador !== "TODOS" && item.exportador !== filtroExportador) return false;
+      // Farol
+      if (filtroFarol !== "TODOS") {
+        if (p.farolStatus !== filtroFarol) return false;
+      }
 
-      if (searchLower) {
-        const rowText = `${item.refPmiOriginal} ${item.exportador} ${item.fronteira} ${item.lpco} ${item.statusLpco} ${item.canalInspecao} ${item.parecerOperacional}`.toLowerCase();
-        if (!rowText.includes(searchLower)) return false;
+      // Canal
+      if (filtroCanal !== "TODOS") {
+        if (p.canalRfb !== filtroCanal) return false;
+      }
+
+      // Modal
+      if (filtroModal !== "TODOS") {
+        if (p.viaTransporte !== filtroModal) return false;
+      }
+
+      // Porto
+      if (filtroPorto !== "TODOS") {
+        if (p.portoFronteira !== filtroPorto) return false;
       }
 
       return true;
     });
-  }, [enrichedFollowRecords, busca, filtroStatusLpco, filtroCanalInspecao, filtroFronteira, filtroExportador]);
+  }, [processes, busca, filtroFarol, filtroCanal, filtroModal, filtroPorto]);
 
-  // Métricas agregadas do Follow
-  const kpis = useMemo(() => {
-    let deferidos = 0;
-    let inspecaoAmostra = 0;
-    let emAnalise = 0;
-    let emExigencia = 0;
-
-    FOLLOW_PMI_RECORDS.forEach(r => {
-      const s = (r.statusLpco || "").toUpperCase();
-      const c = (r.canalInspecao || "").toUpperCase();
-      if (s === "DEFERIDO") deferidos++;
-      if (s === "INSPEÇÃO FISICA" || c === "COLETA DE AMOSTRA" || c === "CONF FISICA") inspecaoAmostra++;
-      if (s === "EM ANALISE" || s === "EM ANÁLISE") emAnalise++;
-      if (s === "EM EXIGENCIA" || s === "EM EXIGÊNCIA") emExigencia++;
-    });
-
-    return {
-      total: FOLLOW_PMI_RECORDS.length,
-      deferidos,
-      inspecaoAmostra,
-      emAnalise,
-      emExigencia
-    };
-  }, []);
-
-  // Exportar para CSV com a mesma estrutura da planilha original
-  const handleExportCsv = () => {
-    const headers = [
-      "PMI",
-      "EXPORTADOR",
-      "FRONTEIRA",
-      "LPCO",
-      "STATUS LPCO",
-      "CANAL DE INSPECAO",
-      "REGISTRO LPCO",
-      "DATA CHEGADA",
-      "LIBERACAO",
-      "SAIDA",
-      "STATUS / PARECER OPERACIONAL",
-      "PROCESSO PIB FCOMEX",
-      "DI NUMERO"
-    ];
-
-    const rows = filteredRecords.map(r => [
-      `"${r.refPmiOriginal}"`,
-      `"${r.exportador}"`,
-      `"${r.fronteira}"`,
-      `"${r.lpco}"`,
-      `"${r.statusLpco}"`,
-      `"${r.canalInspecao}"`,
-      `"${r.registroLpco}"`,
-      `"${r.dataChegada}"`,
-      `"${r.liberacao}"`,
-      `"${r.saida}"`,
-      `"${(r.parecerOperacional || '').replace(/"/g, '""')}"`,
-      `"${r.matchedProcess ? r.matchedProcess.numeroProcesso : ''}"`,
-      `"${r.matchedProcess && r.matchedProcess.diNumero ? r.matchedProcess.diNumero : ''}"`
-    ]);
-
-    const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(row => row.join(";"))].join("\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `FOLLOW_PMI_PIBERNAT_${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const getFarolPill = (status: string) => {
+    switch (status) {
+      case "no_prazo":
+        return { label: "No Prazo", bg: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30", dot: "bg-emerald-400" };
+      case "atencao":
+        return { label: "Atenção", bg: "bg-amber-500/20 text-amber-300 border-amber-500/30", dot: "bg-amber-400" };
+      case "atrasado":
+        return { label: "Atrasado", bg: "bg-rose-500/20 text-rose-300 border-rose-500/30", dot: "bg-rose-400" };
+      default:
+        return { label: "Concluído", bg: "bg-blue-500/20 text-blue-300 border-blue-500/30", dot: "bg-blue-400" };
+    }
   };
 
-  const hasActiveFilters = filtroStatusLpco !== "TODOS" || filtroCanalInspecao !== "TODOS" || filtroFronteira !== "TODOS" || filtroExportador !== "TODOS" || busca.trim() !== "";
-
-  const clearFilters = () => {
-    setBusca("");
-    setFiltroStatusLpco("TODOS");
-    setFiltroCanalInspecao("TODOS");
-    setFiltroFronteira("TODOS");
-    setFiltroExportador("TODOS");
+  const getCanalPill = (canal: string) => {
+    const c = (canal || "").toUpperCase();
+    if (c === "VERDE") return "bg-emerald-500/20 text-emerald-300 border-emerald-500/30";
+    if (c === "AMARELO") return "bg-amber-500/20 text-amber-300 border-amber-500/30";
+    if (c === "VERMELHO") return "bg-rose-500/20 text-rose-300 border-rose-500/30";
+    return "bg-slate-800 text-slate-400 border-slate-700";
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
+    <div className="space-y-6 animate-fadeIn pb-16">
       
-      {/* ============================================================
-       * HEADER DO FOLLOW OPERACIONAL
-       * ============================================================ */}
-      <div className="p-6 rounded-2xl border shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 flex items-center gap-1.5">
-              <ClipboardList className="w-3.5 h-3.5 text-blue-400" />
-              PLANILHA OPERACIONAL DA EQUIPE PIBERNAT
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
-              RODOVIÁRIO & FRONTEIRAS
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
-              PMI FOODS
-            </span>
+      {/* HEADER DA VISÃO DE FAROL OPERACIONAL */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1.5">
+                <Clock className="w-3 h-3 text-amber-400" />
+                Farol Operacional & Controle Savoy
+              </span>
+              <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                Pibernat Logística
+              </span>
+            </div>
+            <h1 className="text-2xl font-black text-white tracking-tight">
+              Farol Operacional & Rastreamento em Tempo Real
+            </h1>
+            <p className="text-xs text-slate-400 max-w-3xl">
+              Acompanhamento ponta a ponta dos processos da <strong className="text-amber-300">Savoy Indústria de Cosméticos</strong>: SLAs por etapa, semáforo de criticidade, previsão de entrega na fábrica e controle preventivo de demurrage de contêineres.
+            </p>
           </div>
 
-          <h2 className="text-xl font-black text-white tracking-wide flex items-center gap-2">
-            <span>Follow Operacional Diário de Cargas Rodoviárias</span>
-          </h2>
-          <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-            Relatório de acompanhamento diário enviado pela operação Pibernat ao cliente PMI Foods, integrado à base BigQuery (FComex / Siscomex).
-            Acompanhe o status do <strong>LPCO</strong>, canal de inspeção agropecuária (<strong>Vigiagro / MAPA</strong>) e as observações em tempo real.
-          </p>
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300">
+              Processos Filtrados: <strong className="text-amber-400">{formatNumberBr(filteredProcesses.length)}</strong>
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* 4 CARDS RESUMO DO FAROL */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-800/80">
           <button
-            onClick={handleExportCsv}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-2"
+            onClick={() => setFiltroFarol(filtroFarol === "no_prazo" ? "TODOS" : "no_prazo")}
+            className={`p-3.5 rounded-xl border text-left transition ${
+              filtroFarol === "no_prazo" ? "bg-emerald-500/20 border-emerald-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
+            }`}
           >
-            <Download className="w-4 h-4" />
-            <span>Exportar Planilha de Follow (.csv)</span>
+            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
+              <span>No Prazo (Farol Verde)</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </div>
+            <span className="text-2xl font-black font-mono text-emerald-400 block">{stats.noPrazo}</span>
+            <span className="text-[10px] text-slate-500">Dentro da meta de SLA</span>
+          </button>
+
+          <button
+            onClick={() => setFiltroFarol(filtroFarol === "atencao" ? "TODOS" : "atencao")}
+            className={`p-3.5 rounded-xl border text-left transition ${
+              filtroFarol === "atencao" ? "bg-amber-500/20 border-amber-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
+            }`}
+          >
+            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
+              <span>Atenção (Farol Amarelo)</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+            </div>
+            <span className="text-2xl font-black font-mono text-amber-400 block">{stats.atencao}</span>
+            <span className="text-[10px] text-slate-500">Próximo do limite de prazo</span>
+          </button>
+
+          <button
+            onClick={() => setFiltroFarol(filtroFarol === "atrasado" ? "TODOS" : "atrasado")}
+            className={`p-3.5 rounded-xl border text-left transition ${
+              filtroFarol === "atrasado" ? "bg-rose-500/20 border-rose-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
+            }`}
+          >
+            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
+              <span>Atrasado (Farol Vermelho)</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+            </div>
+            <span className="text-2xl font-black font-mono text-rose-400 block">{stats.atrasado}</span>
+            <span className="text-[10px] text-slate-500">Atraso documental/aduaneiro</span>
+          </button>
+
+          <button
+            onClick={() => setFiltroFarol(filtroFarol === "concluido" ? "TODOS" : "concluido")}
+            className={`p-3.5 rounded-xl border text-left transition ${
+              filtroFarol === "concluido" ? "bg-blue-500/20 border-blue-500/50" : "bg-slate-950/80 border-slate-800 hover:border-slate-700"
+            }`}
+          >
+            <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
+              <span>Concluídos / Histórico</span>
+              <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
+            </div>
+            <span className="text-2xl font-black font-mono text-blue-400 block">{stats.concluidos}</span>
+            <span className="text-[10px] text-slate-500">Desembaraçados e finalizados</span>
           </button>
         </div>
-      </div>
 
-      {/* ============================================================
-       * CARDS DE KPIs DO FOLLOW
-       * ============================================================ */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-2xl bg-blue-950/40 border border-blue-800/60 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-mono uppercase text-[10px] font-bold text-blue-400">Total em Follow</span>
-            <ClipboardList className="w-4 h-4 text-blue-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">{kpis.total}</div>
-          <p className="text-[11px] text-slate-300">Processos ativos no relatório</p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-800/60 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-mono uppercase text-[10px] font-bold text-emerald-400">LPCOs Deferidos</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">{kpis.deferidos}</div>
-          <p className="text-[11px] text-slate-300">Aprovados pelo órgão anuente</p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-cyan-950/40 border border-cyan-800/60 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-mono uppercase text-[10px] font-bold text-cyan-400">Coleta / Insp. Física</span>
-            <ShieldCheck className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">{kpis.inspecaoAmostra}</div>
-          <p className="text-[11px] text-slate-300">Coleta de amostra ou vistoria</p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-800/60 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-mono uppercase text-[10px] font-bold text-indigo-400">Em Análise</span>
-            <Clock className="w-4 h-4 text-indigo-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">{kpis.emAnalise}</div>
-          <p className="text-[11px] text-slate-300">Aguardando parecer fiscal</p>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-800/60 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span className="font-mono uppercase text-[10px] font-bold text-rose-400">Em Exigência</span>
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
-          </div>
-          <div className="text-2xl font-black font-mono text-white">{kpis.emExigencia}</div>
-          <p className="text-[11px] text-slate-300">Com pendência a sanar</p>
-        </div>
-      </div>
-
-      {/* ============================================================
-       * FILTROS ESPECÍFICOS DO FOLLOW
-       * ============================================================ */}
-      <div className="p-4 rounded-2xl border shadow-xl space-y-3" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b" style={{borderColor:'var(--border-base)'}}>
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
-              Filtros do Follow Operacional
-            </span>
+        {/* BARRA DE FILTROS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mt-4 pt-4 border-t border-slate-800/60">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Buscar processo, PO, fornecedor..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:text-white text-[11px] font-mono font-bold transition-all flex items-center gap-1"
-              >
-                <X className="w-3 h-3" />
-                <span>Limpar Filtros</span>
-              </button>
-            )}
-            <span className="text-xs font-mono text-slate-400">
-              Exibindo <strong className="text-white">{filteredRecords.length}</strong> de {enrichedFollowRecords.length}
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          {/* Busca Textual */}
           <div>
-            <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Busca Rápida</label>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="PMI, Exportador, LPCO, Parecer..."
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500 placeholder-slate-500"
-              />
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
-            </div>
-          </div>
-
-          {/* Status LPCO */}
-          <div>
-            <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Status LPCO</label>
             <select
-              value={filtroStatusLpco}
-              onChange={(e) => setFiltroStatusLpco(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+              value={filtroFarol}
+              onChange={(e) => setFiltroFarol(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              <option value="TODOS">Todos os Status</option>
-              {options.statuses.map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
+              <option value="TODOS">Farol: Todos os Status</option>
+              <option value="no_prazo">🟢 No Prazo</option>
+              <option value="atencao">🟡 Atenção</option>
+              <option value="atrasado">🔴 Atrasado</option>
+              <option value="concluido">🔵 Concluído</option>
             </select>
           </div>
 
-          {/* Canal de Inspeção */}
           <div>
-            <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Canal de Inspeção</label>
             <select
-              value={filtroCanalInspecao}
-              onChange={(e) => setFiltroCanalInspecao(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+              value={filtroCanal}
+              onChange={(e) => setFiltroCanal(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              <option value="TODOS">Todos os Canais</option>
+              <option value="TODOS">Canal RFB: Todos</option>
               {options.canais.map(c => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
           </div>
 
-          {/* Fronteira */}
           <div>
-            <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Fronteira</label>
             <select
-              value={filtroFronteira}
-              onChange={(e) => setFiltroFronteira(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+              value={filtroModal}
+              onChange={(e) => setFiltroModal(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              <option value="TODOS">Todas as Fronteiras</option>
-              {options.fronteiras.map(f => (
-                <option key={f} value={f}>{f}</option>
-              ))}
+              <option value="TODOS">Modal: Todos</option>
+              <option value="Marítimo">Marítimo</option>
+              <option value="Rodoviário">Rodoviário</option>
+              <option value="Aéreo">Aéreo</option>
             </select>
           </div>
 
-          {/* Exportador */}
           <div>
-            <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">Exportador</label>
             <select
-              value={filtroExportador}
-              onChange={(e) => setFiltroExportador(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-500"
+              value={filtroPorto}
+              onChange={(e) => setFiltroPorto(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 focus:outline-none focus:border-amber-500"
             >
-              <option value="TODOS">Todos os Exportadores</option>
-              {options.exportadores.map(exp => (
-                <option key={exp} value={exp}>{exp}</option>
+              <option value="TODOS">Recinto / Porto: Todos</option>
+              {options.portos.map(p => (
+                <option key={p} value={p}>{p}</option>
               ))}
             </select>
           </div>
         </div>
       </div>
 
-      {/* ============================================================
-       * TABELA DE FOLLOW OPERACIONAL (IDÊNTICA À PLANILHA)
-       * ============================================================ */}
-      <div className="rounded-2xl border shadow-xl overflow-hidden" style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}>
+      {/* TABELA DO FAROL OPERACIONAL SAVOY */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-amber-400" />
+            Processos Monitorados no Farol Operacional ({filteredProcesses.length})
+          </span>
+          {(busca || filtroFarol !== "TODOS" || filtroCanal !== "TODOS" || filtroModal !== "TODOS" || filtroPorto !== "TODOS") && (
+            <button
+              onClick={() => {
+                setBusca("");
+                setFiltroFarol("TODOS");
+                setFiltroCanal("TODOS");
+                setFiltroModal("TODOS");
+                setFiltroPorto("TODOS");
+              }}
+              className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1 font-bold"
+            >
+              <X className="w-3.5 h-3.5" /> Limpar Filtros
+            </button>
+          )}
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b font-mono text-[11px] uppercase tracking-wider text-slate-400" style={{borderColor:'var(--border-base)', background:'var(--bg-card-alt)'}}>
-                <th className="py-3 px-3.5">PMI (Ref / PO)</th>
-                <th className="py-3 px-3.5">Exportador</th>
-                <th className="py-3 px-3.5">Fronteira</th>
-                <th className="py-3 px-3.5">LPCO</th>
-                <th className="py-3 px-3.5">Status LPCO</th>
-                <th className="py-3 px-3.5">Canal Inspeção (MAPA)</th>
-                <th className="py-3 px-3.5">Reg. LPCO</th>
-                <th className="py-3 px-3.5">Chegada</th>
-                <th className="py-3 px-3.5">Liberação</th>
-                <th className="py-3 px-3.5">Saída</th>
-                <th className="py-3 px-3.5 min-w-[280px]">Status / Parecer Operacional Pibernat</th>
-                <th className="py-3 px-3.5 text-center">Ficha BigQuery</th>
+              <tr className="bg-slate-950 text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-800 font-mono">
+                <th className="py-3 px-4">Farol</th>
+                <th className="py-3 px-4">Processo Pibernat</th>
+                <th className="py-3 px-4">PO Savoy</th>
+                <th className="py-3 px-4">Fornecedor / Insumo</th>
+                <th className="py-3 px-4">Modal / Recinto</th>
+                <th className="py-3 px-4">Status Aduaneiro</th>
+                <th className="py-3 px-4">Canal</th>
+                <th className="py-3 px-4">Contêineres</th>
+                <th className="py-3 px-4 text-right">Ação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-sans">
-              {filteredRecords.length === 0 ? (
-                <tr>
-                  <td colSpan={12} className="py-12 text-center text-slate-400 font-mono text-xs">
-                    Nenhum registro de follow encontrado para os filtros selecionados.
-                  </td>
-                </tr>
-              ) : (
-                filteredRecords.map((item, idx) => (
+            <tbody className="divide-y divide-slate-800">
+              {filteredProcesses.slice(0, 100).map((proc) => {
+                const farolPill = getFarolPill(proc.farolStatus);
+                const hasDemurrage = proc.containers?.some(c => c.isDemurrage);
+
+                return (
                   <tr
-                    key={idx}
-                    className="hover:bg-slate-800/40 transition-colors group cursor-pointer"
-                    onClick={() => {
-                      if (item.matchedProcess && onSelectProcess) {
-                        onSelectProcess(item.matchedProcess);
-                      }
-                    }}
+                    key={proc.id}
+                    className="hover:bg-slate-800/40 transition cursor-pointer"
+                    onClick={() => onSelectProcess && onSelectProcess(proc)}
                   >
-                    {/* Ref PMI */}
-                    <td className="py-3 px-3.5 font-mono font-bold text-white group-hover:text-blue-400 transition-colors">
-                      <div className="flex items-center gap-1.5">
-                        <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        <span>{item.refPmiOriginal}</span>
-                      </div>
-                    </td>
-
-                    {/* Exportador */}
-                    <td className="py-3 px-3.5 font-bold text-slate-200 max-w-[170px] truncate" title={item.exportador}>
-                      {item.exportador}
-                    </td>
-
-                    {/* Fronteira */}
-                    <td className="py-3 px-3.5 font-medium text-slate-300">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-blue-400 shrink-0" />
-                        <span>{item.fronteira}</span>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${farolPill.bg}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${farolPill.dot}`} />
+                        {farolPill.label}
                       </span>
                     </td>
 
-                    {/* LPCO */}
-                    <td className="py-3 px-3.5 font-mono text-slate-300 text-[11px]">
-                      {item.lpco || "-"}
-                    </td>
-
-                    {/* Status LPCO */}
-                    <td className="py-3 px-3.5">
-                      <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border whitespace-nowrap ${
-                        item.statusLpco === 'DEFERIDO' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' :
-                        item.statusLpco === 'INSPEÇÃO FISICA' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                        item.statusLpco === 'EM EXIGENCIA' ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' :
-                        'bg-blue-500/20 text-blue-300 border-blue-500/40'
-                      }`}>
-                        {item.statusLpco || "EM ANÁLISE"}
-                      </span>
-                    </td>
-
-                    {/* Canal de Inspeção */}
-                    <td className="py-3 px-3.5">
-                      <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border whitespace-nowrap ${
-                        item.canalInspecao === 'COLETA DE AMOSTRA' ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40' :
-                        item.canalInspecao === 'CONF FISICA' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                        item.canalInspecao === 'CONF DOCUMENTAL' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' :
-                        'bg-purple-500/20 text-purple-300 border-purple-500/40'
-                      }`}>
-                        {item.canalInspecao || "EM ANÁLISE"}
-                      </span>
-                    </td>
-
-                    {/* Registro LPCO */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] text-slate-400">
-                      {item.registroLpco || "-"}
-                    </td>
-
-                    {/* Data Chegada */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] text-slate-300">
-                      {item.dataChegada || "-"}
-                    </td>
-
-                    {/* Liberação */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] text-slate-400">
-                      {item.liberacao || "-"}
-                    </td>
-
-                    {/* Saída */}
-                    <td className="py-3 px-3.5 font-mono text-[11px] text-slate-400">
-                      {item.saida || "-"}
-                    </td>
-
-                    {/* Status / Parecer Operacional */}
-                    <td className="py-3 px-3.5">
-                      <div className="flex items-start gap-1.5 p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-                        <MessageSquare className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                        <span className="text-[11px] font-medium text-slate-200 leading-snug">
-                          {item.parecerOperacional || "Sem observações"}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Ações / Match BigQuery */}
-                    <td className="py-3 px-3.5 text-center">
-                      {item.matchedProcess ? (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (onSelectProcess) onSelectProcess(item.matchedProcess!);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-mono font-bold transition-all flex items-center gap-1 mx-auto shadow-sm"
-                          title={`Ver Ficha Pibernat ${item.matchedProcess.numeroProcesso}`}
-                        >
-                          <Eye className="w-3 h-3" />
-                          <span>{item.matchedProcess.numeroProcesso.split(" ")[0]}</span>
-                        </button>
-                      ) : (
-                        <span className="text-[10px] font-mono text-slate-500">
-                          -
+                    <td className="py-3 px-4 font-mono font-bold text-white whitespace-nowrap">
+                      {proc.numeroProcesso}
+                      {proc.documentId && (
+                        <span className="block text-[10px] text-slate-500 font-normal">
+                          BPM #{proc.documentId}
                         </span>
                       )}
                     </td>
+
+                    <td className="py-3 px-4 font-mono font-bold text-amber-300 whitespace-nowrap">
+                      {proc.refCliente || "-"}
+                    </td>
+
+                    <td className="py-3 px-4 max-w-xs">
+                      <span className="font-bold text-slate-200 block truncate" title={proc.exportador}>
+                        {proc.exportador}
+                      </span>
+                      <span className="text-[11px] text-slate-400 block truncate" title={proc.produto}>
+                        {proc.produto}
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="text-slate-300 font-bold block">{proc.viaTransporte}</span>
+                      <span className="text-[10px] font-mono text-slate-500 block truncate max-w-[140px]" title={proc.portoFronteira}>
+                        {proc.portoFronteira}
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="font-bold text-slate-200 block">{proc.statusAduaneiro}</span>
+                      <span className="text-[10px] text-slate-500 block">
+                        DI: {proc.diNumero || "Pendente"}
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${getCanalPill(proc.canalRfb)}`}>
+                        {proc.canalRfb}
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      {proc.containers && proc.containers.length > 0 ? (
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono text-slate-300">{proc.containers.length} cntr</span>
+                          {hasDemurrage && (
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                              ⚠️ Demurrage
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-slate-600">-</span>
+                      )}
+                    </td>
+
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onSelectProcess) onSelectProcess(proc);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-200 font-bold text-xs transition flex items-center gap-1 ml-auto"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Ficha
+                      </button>
+                    </td>
                   </tr>
-                ))
-              )}
+                );
+              })}
             </tbody>
           </table>
         </div>

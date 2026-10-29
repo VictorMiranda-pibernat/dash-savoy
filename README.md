@@ -1,53 +1,69 @@
-# PMI Foods KPI Dashboard — Gestão de Importação & Logística Aduaneira
+# Savoy — Painel de Controle Operacional & Farol de Importação
+### Pibernat Logística & Savoy Indústria de Cosméticos S.A.
 
-Dashboard executivo e operacional de alta performance desenvolvido pela **Pibernat Logística** para monitoramento em tempo real de KPIs de importação da **PMI Foods**.
-
----
-
-## 🔗 Conexão com o Google BigQuery
-
-- **Projeto GCP:** `warehouse-pibernat`
-- **Dataset:** `Clientes_impo`
-- **Tabela:** `PMI_FCOMEX_IMPO`
-- **Localização:** `southamerica-east1`
-- **Total de Processos Mapeados:** 2.319 processos reais conectados ao vivo via ADC.
+Dashboard executivo e operacional de alta performance para monitoramento em tempo real de processos de importação, semáforo operacional (Farol), contêineres, faturas, produtos e governança de dados integrados diretamente ao **Google BigQuery**.
 
 ---
 
-## 📊 Principais Indicadores & Abas
+## 🔗 Conexões Oficiais no Google BigQuery (`warehouse-pibernat`)
 
-- **Visão Geral & Volumetria:** Total de processos, taxa de Canal Verde (98.7%), adoção da Nova DUIMP, processos concluídos vs em andamento e volumetria mensal por via (Rodoviário, Marítimo, Aéreo).
-- **Tempos de Ciclo & Lead Time:** Funil de 5 etapas monitoradas (Trânsito Internacional $\rightarrow$ Presença & Registro DI $\rightarrow$ Parametrização RFB $\rightarrow$ Liberação MAPA $\rightarrow$ Saída do Recinto).
-- **Portos & Fronteiras:** Distribuição de entrada aduaneira (São Borja, Uruguaiana, Foz do Iguaçu, Chuí, Manaus, Santos, etc.).
-- **Canais RFB & Aduana:** Monitoramento de conferência da Receita Federal (Canal Verde, Amarelo, Vermelho).
-- **Produtos & Fabricantes:** Mix de mercadorias (Leite em Pó, Sebo Bovino, Taurina, Carnes/Picanha, Whey Protein) e fornecedores internacionais.
-- **Tabela de Processos:** Listagem com busca global, paginação dinâmica (10 a 100/pág), exportação CSV completa (compatível com Excel) e modal de detalhes do processo com trilha dos 7 marcos operacionais.
-- **Dicionário & Auditoria:** Documentação técnica completa das 21 colunas da tabela `PMI_FCOMEX_IMPO`.
+O ecossistema operacional da Savoy consolida **7 views/tabelas ativas**:
+
+1. **`warehouse-pibernat.consultas_programadas.SAVOY_IMPO_CONCAT_FCOMEX_IB`**  
+   *Base consolidada histórica FCOMEX com 3.609 processos, valores CIF em USD e BRL, recolhimento de impostos (II, IPI, PIS, COFINS, ICMS, AFRMM) e marcos cronológicos aduaneiros.*
+
+2. **`warehouse-pibernat.SPA.BPM_Savoy_Processos_Farol`**  
+   *Visão do Farol Operacional com cálculo de dias úteis (`calculo_farol_dias_uteis`) e semáforo de criticidade por etapa.*
+
+3. **`warehouse-pibernat.SPA.BPM_Savoy_Processos`**  
+   *Base mestre operacional de 696 processos ativos no BPM Pibernat, com status aduaneiro, canais RFB, datas de EADI e conferências.*
+
+4. **`warehouse-pibernat.SPA.BPM_Savoy_Observacoes`**  
+   *Mais de 10.800 apontamentos cronológicos e pareceres da equipe de despacho classificados por fase (Prontidão, Pré-Alerta, Trânsito, Gestão Aduaneira, Entrega, Conclusão).*
+
+5. **`warehouse-pibernat.SPA.BPM_Savoy_Invoices`**  
+   *Relação de faturas comerciais vinculadas aos processos, com números, datas de emissão, vencimento e valores faturados.*
+
+6. **`warehouse-pibernat.SPA.BPM_Savoy_Containers`**  
+   *Controle de contêineres marítimos com datas de coleta, previsão de entrega na planta, saída de destino e alerta preventivo de limite de devolução (Demurrage).*
+
+7. **`warehouse-pibernat.SPA.BPM_Savoy_Produtos`**  
+   *Catálogo de matérias-primas e cosméticos importados com NCM, código do item, quantidade, valor unitário e total.*
 
 ---
 
-## 🔄 Frequência de Atualização & Indexador
+## 🚦 Farol Operacional Savoy (Semáforo de Criticidade)
 
-- **Atualização da Base:** 1x por dia (Carga diária automática via BigQuery).
-- **Indexador Oficial:** Data de Desembaraço (`IM0028_PROCESSO_DESEMBARACADO`).
-- **Acesso:** Direto sem necessidade de login.
+- 🟢 **No Prazo (Farol Verde):** Processos com tempo de ciclo dentro do SLA operacional.
+- 🟡 **Atenção (Farol Amarelo):** Processos com prazo próximo do vencimento de etapa ou exigência documental em curso.
+- 🔴 **Atrasado (Farol Vermelho):** Processos com dias úteis excedidos, conferência física na RFB ou risco iminente de demurrage de contêiner.
+- 🔵 **Concluídos / Histórico:** Processos desembaraçados e com saída/entrega concluída.
 
 ---
 
-## 💻 Execução Local
+## 🗂️ Gestor de Views & Fontes Conectadas (Estilo Looker Studio)
+
+O dashboard conta com um painel dedicado de governança de fontes de dados conectadas:
+- **Catálogo das 7 Views:** Informações de projeto, dataset, tipo de objeto, total de colunas, chave primária e chaves estrangeiras.
+- **Mapa de Mesclagens (Joins):** Diagrama visual demonstrando as relações entre `BPM_Savoy_Processos`, `SAVOY_IMPO_CONCAT_FCOMEX_IB`, `Containers`, `Invoices`, `Produtos` e `Observações` através de `referencia_pibernat = PROCESSO_NR`, `referencia_cliente = CLIENTE_REFERENCIA` e `documentId`.
+- **Matriz de Governança de Métricas:** Tabela rastreando qual tabela e colunas alimentam cada KPI e gráfico do sistema.
+
+---
+
+## 🐍 Arquitetura 100% Python Backend
+
+- **Backend:** Python 3.12 com **FastAPI** e **Uvicorn** (`server.py`).
+- **Data Engine:** Conexão nativa e otimizada com BigQuery (`google-cloud-bigquery`) via `bigquery_service.py` com cache em memória TTL.
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS (servido de forma unificada ou em modo dev).
+
+### Como Executar
 
 ```bash
-# Instalação das dependências
-npm install
+# 1. Executar o servidor unificado em Python
+python server.py
 
-# Modo Desenvolvimento (com Vite HMR + Express)
+# 2. Em modo desenvolvimento com Hot Reload do front-end (opcional):
 npm run dev
-
-# Build de Produção
-npm run build
-
-# Execução em Produção
-npm start
 ```
 
-Acesse em: `http://localhost:8080`
+Acesse em: **`http://localhost:8080`**

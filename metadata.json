@@ -1,6 +1,6 @@
 {
-  "name": "PMI Foods KPI Dashboard",
-  "description": "Dashboard de performance logística e importação PMI Foods com volumetria, canais RFB, lead time de desembaraço e FCOMEX",
+  "name": "Savoy Dashboard Operacional & Farol",
+  "description": "Dashboard de controle operacional, farol aduaneiro e gestão de processos de importação da Savoy com FCOMEX e BPM",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

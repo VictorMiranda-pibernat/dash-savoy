@@ -20,7 +20,7 @@ export function useTheme(): ThemeContextValue {
   return useContext(ThemeContext);
 }
 
-const THEME_STORAGE_KEY = "pmi-theme";
+const THEME_STORAGE_KEY = "savoy-theme";
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -36,7 +36,7 @@ function applyTheme(theme: Theme) {
 function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+      const saved = (localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem("savoy-theme")) as Theme | null;
       if (saved === "light" || saved === "dark") return saved;
       if (window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch {}
@@ -90,7 +90,7 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 max-w-xl w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-rose-400">
               <span className="p-2 bg-rose-500/10 rounded-lg border border-rose-500/20 text-xl font-bold">⚠️</span>
-              <h1 className="text-lg font-bold text-white">Ops! Ocorreu um erro na interface do Dashboard PMI Foods.</h1>
+              <h1 className="text-lg font-bold text-white">Ops! Ocorreu um erro na interface do Dashboard Savoy.</h1>
             </div>
             <p className="text-xs font-mono text-rose-300 bg-slate-950 p-4 rounded border border-slate-800 overflow-x-auto whitespace-pre-wrap">
               {this.state.error?.toString() || "Erro desconhecido na interface React"}
@@ -98,7 +98,7 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="pt-2 flex justify-end">
               <button
                 onClick={() => window.location.reload()}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition-all shadow-md"
+                className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg text-xs font-bold transition-all shadow-md"
               >
                 🔄 Recarregar Aplicação
               </button>
@@ -121,9 +121,9 @@ export default function App() {
       <ErrorBoundary>
         <Dashboard 
           userRole="operacao"
-          userLogin="operacao.pmi"
-          userName="Operações Pibernat & PMI Foods"
-          userEmail="operacao@pibernat.com.br"
+          userLogin="operacao.savoy"
+          userName="Operações Pibernat & Savoy"
+          userEmail="operacao@savoy.com.br"
           userLanguage="pt"
         />
       </ErrorBoundary>

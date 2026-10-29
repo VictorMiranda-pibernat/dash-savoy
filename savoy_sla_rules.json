@@ -1,0 +1,665 @@
+[
+  {
+    "linha": 4,
+    "metrica": "Controle de Recebimento de  Proforma",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Prontidão",
+    "fase_bi": "ALTERAR DE DOCUMENTAÇÃO PARA PRONTIDÃO",
+    "inicio": "Data de Recebimento do Pedido",
+    "fim": "Recebimento de Proforma",
+    "condicional": "SE no campo  Análise de Proforma for = Fornecedor recusou enviar, deve excluir essa métrica"
+  },
+  {
+    "linha": 5,
+    "metrica": "Controle de Conferência de  Proforma",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Prontidão",
+    "fase_bi": "ALTERAR DE DOCUMENTAÇÃO PARA PRONTIDÃO",
+    "inicio": "Recebimento de Proforma",
+    "fim": "Conferência da Proforma",
+    "condicional": "SE no campo  Análise de Proforma for = Fornecedor recusou enviar, deve excluir essa métrica"
+  },
+  {
+    "linha": 6,
+    "metrica": "Controle de Prontidão de carga",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Prontidão/ Pré Alerta",
+    "fase_bi": "CRIAR PRONTIDÃO",
+    "inicio": "Previsão de Disponibilidade da Carga",
+    "fim": "Previsão de Disponibilidade Atualizada",
+    "condicional": null
+  },
+  {
+    "linha": 7,
+    "metrica": "Controle de Booking - ( Marítimo)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Data de Confirmação Booking",
+    "condicional": null
+  },
+  {
+    "linha": 8,
+    "metrica": "Controle de Booking - ( Aéreo)",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Data Efetiva de Embarque",
+    "condicional": null
+  },
+  {
+    "linha": 9,
+    "metrica": "Controle de Booking - ( Rodoviário)",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Data Efetiva de Embarque",
+    "condicional": null
+  },
+  {
+    "linha": 10,
+    "metrica": "Controle de Recebimento de Copia de Documentos",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Recebimento de Cópia de Documentos",
+    "condicional": null
+  },
+  {
+    "linha": 11,
+    "metrica": "Controle de Aprovação de Cópia de Documentos",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Recebimento de Cópia de Documentos",
+    "fim": "Aprovação de Cópia de Documentos",
+    "condicional": null
+  },
+  {
+    "linha": 12,
+    "metrica": "Controle de Controle de coleta",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Data Efetiva de Coleta",
+    "condicional": null
+  },
+  {
+    "linha": 13,
+    "metrica": "Controle de Recebimento Draft BL",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Data Efetiva de Coleta",
+    "fim": "Recebimento Draft BL",
+    "condicional": null
+  },
+  {
+    "linha": 14,
+    "metrica": "Controle de Aprovação Draft BL",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Recebimento Draft BL",
+    "fim": "Aprovação Draft BL",
+    "condicional": null
+  },
+  {
+    "linha": 15,
+    "metrica": "Controle de Atraso no Embarque com Base de Prontidão - (Marítimo)",
+    "observacao": "Mesmo painel (Feito)",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 10",
+      "atencao": ">= 10 <15",
+      "alerta": ">= 15 <20",
+      "atraso": ">=20"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Carga disponível na origem",
+    "fim": "Data Efetiva de Embarque",
+    "condicional": null
+  },
+  {
+    "linha": 16,
+    "metrica": "Controle de Atraso no Embarque com Base de Prontidão - (Aéreo)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 7",
+      "atencao": ">= 7 <10",
+      "alerta": ">= 10 <15",
+      "atraso": ">=15"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": null,
+    "fim": null,
+    "condicional": null
+  },
+  {
+    "linha": 17,
+    "metrica": "Controle de Atraso no Embarque com Base de Prontidão - (Rodoviário)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": null,
+    "fim": null,
+    "condicional": null
+  },
+  {
+    "linha": 18,
+    "metrica": "Controle de Data Efetivo de Embarque",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "CRIAR PRÉ ALERTA",
+    "inicio": "Data Estimada de Embarque",
+    "fim": "Data Efetiva de Embarque",
+    "condicional": null
+  },
+  {
+    "linha": 19,
+    "metrica": "Controle de Conhecimento de Embarque Assinado",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Trânsito Internacional",
+    "fase_bi": "OK",
+    "inicio": "Data Efetiva de Embarque",
+    "fim": "Conhecimento de Embarque Assinado",
+    "condicional": null
+  },
+  {
+    "linha": 20,
+    "metrica": "Controle de Envio de Intrução de Desembaraço",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré alerta",
+    "fase_bi": null,
+    "inicio": "Data Efetiva de Embarque",
+    "fim": "Data Email Instrução Despacho",
+    "condicional": null
+  },
+  {
+    "linha": 21,
+    "metrica": "Controle de Solicitação de Numerário (pré - adm)",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "OK",
+    "inicio": "Data Email Instrução Despacho",
+    "fim": "Data Email Envio Numerário",
+    "condicional": "SE campo \"necessita numerário\" for não, excluir essa métrica"
+  },
+  {
+    "linha": 22,
+    "metrica": "Controle de Solicitação de Numerário (adm - cliente)",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "OK",
+    "inicio": "Data Email Envio Numerário",
+    "fim": "Planilha \"COMPOSIÇÃO DE CRÉDITOS\"\ncoluna G \"DATA SOLICITAÇÃO\"",
+    "condicional": null
+  },
+  {
+    "linha": 23,
+    "metrica": "Controle de Pagamento de Numerário",
+    "observacao": "Criar novo painel",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Pré Alerta",
+    "fase_bi": "OK",
+    "inicio": "Planilha \"COMPOSIÇÃO DE CRÉDITOS\"\ncoluna G \"DATA SOLICITAÇÃO\"",
+    "fim": "Planilha \"SAVOY - COTY - COMPOSIÇÃO DE CRÉDITOS\"\ncoluna K  \"DATA DO RECEBIMENTO NUMERÁRIO PELO CLIENTE\"\"",
+    "condicional": null
+  },
+  {
+    "linha": 24,
+    "metrica": "Controle de Redestinado para Decimar (Se SIM)​",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Trânsito Internacional",
+    "fase_bi": "OK",
+    "inicio": "Data Estimada de Chegada cfe Booking",
+    "fim": "Data de Solicitação de Redestinação",
+    "condicional": null
+  },
+  {
+    "linha": 25,
+    "metrica": "Controle da Desova Antes da Di Solicitação",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 3",
+      "atencao": ">= 3 <4",
+      "alerta": ">= 4 <5",
+      "atraso": ">=5"
+    },
+    "fase_fluig": "Desova",
+    "fase_bi": "OK",
+    "inicio": "Presença da Carga",
+    "fim": "REALIZACAO_IM0155_SOLICITACAO_DESOVA_CONTAINER",
+    "condicional": "SE campo de \"Estufagem\" estiver LCL, exlcuir essa métrica"
+  },
+  {
+    "linha": 26,
+    "metrica": "Controle da Desova Depois da Di Solicitação",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 3",
+      "atencao": ">= 3 <4",
+      "alerta": ">= 4 <5",
+      "atraso": ">=5"
+    },
+    "fase_fluig": null,
+    "fase_bi": "OK",
+    "inicio": "Data de Registro DI/DUIMP",
+    "fim": "REALIZACAO_IM0155_SOLICITACAO_DESOVA_CONTAINER",
+    "condicional": "SE campo de \"Estufagem\" estiver LCL, exlcuir essa métrica"
+  },
+  {
+    "linha": 27,
+    "metrica": "Controle de Desova Realização",
+    "observacao": "Criar novo painel, (mesmo)",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Desova",
+    "fase_bi": "OK",
+    "inicio": "REALIZACAO_IM0155_SOLICITACAO_DESOVA_CONTAINER",
+    "fim": "REALIZACAO_IM0201_DESOVA_EADI",
+    "condicional": null
+  },
+  {
+    "linha": 29,
+    "metrica": "Controle de Chegada da Carga",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Trânsito Internacional",
+    "fase_bi": "ALTERAR DE TRÂNSITO PARA GESTÃO ADUANEIRA",
+    "inicio": "Data Estimada de Chegada cfe Booking",
+    "fim": "Data de Chegada da Carga",
+    "condicional": null
+  },
+  {
+    "linha": 30,
+    "metrica": "Controle de Presença de Carga",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Trânsito Internacional",
+    "fase_bi": "ALTERAR DE TRÂNSITO PARA GESTÃO ADUANEIRA",
+    "inicio": "Data de Chegada da Carga",
+    "fim": "Presença da Carga",
+    "condicional": null
+  },
+  {
+    "linha": 31,
+    "metrica": "Controle de Registro DI",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Presença da Carga",
+    "fim": "Data de Registro DI/DUIMP",
+    "condicional": null
+  },
+  {
+    "linha": 32,
+    "metrica": "Controle de Desembaraço",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Data de Registro DI/DUIMP",
+    "fim": "Data do Desembaraço",
+    "condicional": null
+  },
+  {
+    "linha": 33,
+    "metrica": "Controle de Solicitação Danfe",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Data de Registro DI/DUIMP",
+    "fim": "Data de Solicitação de DANFe",
+    "condicional": null
+  },
+  {
+    "linha": 34,
+    "metrica": "Controle de Recebimento Danfe",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Data de Solicitação de DANFe",
+    "fim": "Data do Recebimento DANFe",
+    "condicional": null
+  },
+  {
+    "linha": 35,
+    "metrica": "Controle de Programação de Entrega",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Liberação da Carga",
+    "fim": "Data Estimada para Entrega na Planta",
+    "condicional": null
+  },
+  {
+    "linha": 36,
+    "metrica": "Controle de Pagamento de ICMS (EXONERAÇÃO)",
+    "observacao": "Ajustar parametro (Feito)",
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Gestão Aduaneira",
+    "fase_bi": "OK",
+    "inicio": "Data do Recebimento DANFe",
+    "fim": "Recebimento Exoneração ICMS",
+    "condicional": "SE campo \"Exoneração ICMS\" for NÃO, exlcuir essa métrica;"
+  },
+  {
+    "linha": 37,
+    "metrica": "Controle de Liberação Zona Primaria",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Entrega da Carga",
+    "fase_bi": "OK",
+    "inicio": "Liberação da Carga",
+    "fim": "Coleta da Carga",
+    "condicional": null
+  },
+  {
+    "linha": 38,
+    "metrica": "Controle de Entrega na Planta",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1 <2",
+      "alerta": ">= 2 <3",
+      "atraso": ">=3"
+    },
+    "fase_fluig": "Entrega da Carga",
+    "fase_bi": "OK",
+    "inicio": "Coleta da Carga",
+    "fim": "Entrega na planta",
+    "condicional": null
+  },
+  {
+    "linha": 39,
+    "metrica": "Controle de Devolução de Equipamento",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": ">=3",
+      "atencao": ">= 2 <3",
+      "alerta": ">= 1 <2",
+      "atraso": "< 1"
+    },
+    "fase_fluig": "Entrega da Carga",
+    "fase_bi": "OK",
+    "inicio": "Data de Chegada da Carga",
+    "fim": "Data de Devolução",
+    "condicional": "SE campo de \"Estufagem\" estiver LCL, exlcuir essa métrica"
+  },
+  {
+    "linha": 40,
+    "metrica": "Controle Entrega Processos faturados",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 4",
+      "atencao": ">= 5  <6",
+      "alerta": ">= 6 <7",
+      "atraso": ">=7"
+    },
+    "fase_fluig": "Entrega da Carga/ Conclusão",
+    "fase_bi": "Entrega da Carga/ Conclusão",
+    "inicio": "Entrega na planta",
+    "fim": "Data Faturamento",
+    "condicional": null
+  },
+  {
+    "linha": 41,
+    "metrica": "Controle de Data de Conclusão operacional (Faturamento)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1",
+      "alerta": ">= 2",
+      "atraso": ">2"
+    },
+    "fase_fluig": "Conclusão",
+    "fase_bi": null,
+    "inicio": "Entrega na planta",
+    "fim": "STI003 FCOMEX",
+    "condicional": null
+  },
+  {
+    "linha": 42,
+    "metrica": "Controle de Data Em faturamento (Faturamento)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 1",
+      "atencao": ">= 1",
+      "alerta": ">= 2",
+      "atraso": ">2"
+    },
+    "fase_fluig": "Conclusão",
+    "fase_bi": null,
+    "inicio": "STI003 FCOMEX",
+    "fim": "STI004 FCOMEX",
+    "condicional": null
+  },
+  {
+    "linha": 43,
+    "metrica": "Controle de Envio para Faturamento (Faturamento)",
+    "observacao": null,
+    "unidade": "Dias Corridos",
+    "faixas": {
+      "no_prazo": "< 2",
+      "atencao": ">= 2 <3",
+      "alerta": ">= 3 <4",
+      "atraso": ">=4"
+    },
+    "fase_fluig": "Conclusão",
+    "fase_bi": "OK",
+    "inicio": "STI004 FCOMEX",
+    "fim": "STI005 FCOMEX",
+    "condicional": null
+  }
+]

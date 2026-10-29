@@ -50,7 +50,7 @@ export function OperationalGuidePage({ language = "pt" }: OperationalGuidePagePr
       codigo: "IM0023 → IM0028",
       icon: ShieldCheck,
       descricao: "Processamento automático do canal de parametrização da Receita Federal. No Canal Verde, o desembaraço é instantâneo. Nos Canais Amarelo ou Vermelho, ocorre conferência documental e/ou física pelo Auditor-Fiscal.",
-      pontosAtencao: "Taxa histórica de Canal Verde na operação PMI Foods supera 98%. Ocorrências de canal vermelho demandam agendamento de vistoria física.",
+      pontosAtencao: "Taxa histórica de Canal Verde na operação Savoy Indústria de Cosméticos supera 98%. Ocorrências de canal vermelho demandam agendamento de vistoria física.",
       mediaReferencia: "Canal Verde: < 24h • Canal Amarelo: 2-3 dias • Canal Vermelho: 3-6 dias"
     },
     {
@@ -115,7 +115,7 @@ export function OperationalGuidePage({ language = "pt" }: OperationalGuidePagePr
             Manual de Boas Práticas Operacionais
           </span>
           <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 font-bold">
-            PMI Foods
+            Savoy Indústria de Cosméticos
           </span>
         </div>
         <h1 className="text-2xl font-black text-white">
@@ -200,7 +200,7 @@ export function OperationalGuidePage({ language = "pt" }: OperationalGuidePagePr
           <h3 className="text-base font-bold text-white">Programa Portal Único Siscomex & Nova DUIMP</h3>
         </div>
         <p className="text-xs text-slate-300 leading-relaxed max-w-4xl">
-          A Pibernat Logística já opera ativamente com a Nova Declaração Única de Importação (DUIMP) para o cliente PMI Foods. 
+          A Pibernat Logística já opera ativamente com a Nova Declaração Única de Importação (DUIMP) para o cliente Savoy Indústria de Cosméticos. 
           A DUIMP unifica processos, reduz o tempo médio de liberação de 12 para 5 dias corridos e integra inspeções do MAPA e ANVISA em uma única janela de licenciamento digital (LPCO).
         </p>
       </div>

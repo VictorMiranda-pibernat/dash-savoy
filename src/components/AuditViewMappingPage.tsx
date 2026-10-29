@@ -44,14 +44,14 @@ const AUDIT_MAPPINGS: AuditFieldMapping[] = [
   },
   {
     id: "AUD-02",
-    nomeCampoView: "REF_PMI",
+    nomeCampoView: "REF_Savoy",
     tipoDado: "STRING",
-    metricaInfluenciada: "Referência Comercial & PO do Cliente PMI Foods",
+    metricaInfluenciada: "Referência Comercial & PO do Cliente Savoy Indústria de Cosméticos",
     paineisAfetados: ["Tabela Geral de Processos", "Ficha do Processo", "Filtro de Busca Global"],
     relevancia: "Crítica",
-    descricaoRegra: "Número do Pedido de Compra (PO) ou referência interna do cliente PMI Foods (ex: PMI873042 - RUNFO). Permite ao cliente cruzar com seu ERP.",
+    descricaoRegra: "Número do Pedido de Compra (PO) ou referência interna do cliente Savoy Indústria de Cosméticos (ex: Savoy873042 - RUNFO). Permite ao cliente cruzar com seu ERP.",
     impactoSeNulo: "Exibe o próprio número do processo Pibernat como fallback.",
-    exemploDado: "PMI873042 - RUNFO"
+    exemploDado: "Savoy873042 - RUNFO"
   },
   {
     id: "AUD-03",
@@ -82,7 +82,7 @@ const AUDIT_MAPPINGS: AuditFieldMapping[] = [
     metricaInfluenciada: "Mix de Mercadorias & Categorização de Carga",
     paineisAfetados: ["Gráfico: Top Produtos", "Filtro de Produto", "Tabela Geral", "Ficha do Processo"],
     relevancia: "Alta",
-    descricaoRegra: "Descrição da mercadoria importada pela PMI Foods (ex: LEITE EM PO INTEGRAL, SEBO BOVINO, TAURINA, PICANHA, MIX BOVINO, WHEY PROTEIN).",
+    descricaoRegra: "Descrição da mercadoria importada pela Savoy Indústria de Cosméticos (ex: LEITE EM PO INTEGRAL, SEBO BOVINO, TAURINA, PICANHA, MIX BOVINO, WHEY PROTEIN).",
     impactoSeNulo: "Classificado como 'MERCADORIA DIVERSA'.",
     exemploDado: "LEITE EM PO INTEGRAL"
   },
@@ -267,14 +267,14 @@ export function AuditViewMappingPage({ onBack, language = "pt" }: AuditViewMappi
                 Auditoria de Dados & Dicionário de Campos
               </span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800/60 font-bold">
-                PMI_FCOMEX_IMPO
+                Savoy_FCOMEX_IMPO
               </span>
             </div>
             <h1 className="text-2xl font-black text-white mt-1">
               Mapeamento de Campos BigQuery x Regras de KPIs
             </h1>
             <p className="text-xs text-slate-400">
-              Tabela de Origem: <code className="text-blue-300 font-mono">warehouse-pibernat.Clientes_impo.PMI_FCOMEX_IMPO</code> (2.319 processos mapeados)
+              Tabela de Origem: <code className="text-blue-300 font-mono">warehouse-pibernat.Clientes_impo.Savoy_FCOMEX_IMPO</code> (2.319 processos mapeados)
             </p>
           </div>
         </div>

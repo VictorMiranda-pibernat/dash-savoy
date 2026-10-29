@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
@@ -13,7 +13,19 @@ export default defineConfig(() => {
     },
     server: {
       hmr: true,
-      watch: {},
+      port: 5173,
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:8080',
+          changeOrigin: true,
+          secure: false,
+        },
+        '/health': {
+          target: 'http://127.0.0.1:8080',
+          changeOrigin: true,
+          secure: false,
+        },
+      },
     },
   };
 });

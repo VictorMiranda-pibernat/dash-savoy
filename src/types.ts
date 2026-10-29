@@ -1,75 +1,104 @@
-// Types for PMI Foods Import & Logistics KPI Dashboard - Pibernat Logística
+// Types for Savoy Indústria de Cosméticos - Dashboard de Controle Operacional & Farol
+// Pibernat Logística & Savoy
 
 export type ModalType = "Rodoviário" | "Marítimo" | "Aéreo" | "Entrada/Saída Ficta" | string;
 export type CanalRfbType = "VERDE" | "AMARELO" | "VERMELHO" | "CINZA" | "NÃO PARAMETRIZADO";
 export type TipoDeclaracao = "DI" | "DUIMP" | string;
-export type ProcessStatus = 
-  | "Concluído (Saída Recinto)"
-  | "Liberado / Desembaraçado"
-  | "Em Análise RFB"
-  | "Aguardando Registro"
-  | "Em Trânsito Internacional";
+export type FarolStatusType = "no_prazo" | "atencao" | "atrasado" | "concluido";
 
-export interface PmiProcessItem {
-  id: string;                          // Identificador único (NUMERO ou REF_PMI)
-  numeroProcesso: string;              // NUMERO: Código interno Pibernat FComex (ex: SBJI2551852)
-  refPmi: string;                      // REF_PMI: Referência / PO do cliente PMI Foods (ex: PMI873042 - RUNFO)
-  viaTransporte: ModalType;            // VIA_DE_TRANSPORTE: RODOVIARIA, MARITIMA, AEREA, etc.
-  modal: ModalType;                    // Alias para compatibilidade visual
-  portoFronteira: string;              // PORTO_FRONTEIRA: IRF - SÃO BORJA, ALF - URUGUAIANA, etc.
-  produto: string;                     // PRODUTO: LEITE EM PO, PICANHA, SEBO BOVINO, TAURINA, etc.
-  conhecimento?: string;               // CONHECIMENTO: CRT, BL, AWB
-  fabricante?: string;                 // FABRICANTE: Razão social da planta/fornecedor
-  canalRfb: CanalRfbType;              // CANAL: VERDE, AMARELO, VERMELHO, CINZA
-  diNumero?: string;                   // DI_NUMERO: Número da Declaração de Importação
-  diSituacao?: string;                 // DI_SITUACAO: Situação da DI (VERDE, DESEMBARACADA, etc.)
-  tipoDocumento: TipoDeclaracao;       // DI_DUIMP: 'DI' ou 'DUIMP'
-  ceMercanteMic?: string;              // CE_MERCANTE_MIC: CE Mercante ou MIC-DTA
-  lpcoNumero?: string;                 // LPCO_NUMERO: Número LPCO (MAPA / ANVISA)
-  liNumero?: string;                   // LI_NUMERO: Licença de Importação
-  
-  // Marcos de Datas (YYYY-MM-DD e timestamps)
-  dataEmbarque?: string;               // IM0013_DATA_EMBARQUE: Início da jornada internacional
-  dataChegada?: string;                // IM0015_DATA_CHEGADA: Chegada no porto/fronteira
-  dataRegistroFcomex?: string;         // IM0024_DATA_REGISTRO: Registro no FComex
-  dataRegistroDi?: string;             // IM0023_REGISTRO_DA_DI: Registro da DI/DUIMP na RFB
-  dataDesembaraco?: string;            // IM0028_PROCESSO_DESEMBARACADO: Desembaraço aduaneiro
-  dataLiberacaoMercadoria?: string;    // IM0034_LIBERACAO_DA_MERCADORIA: Termo de Liberação MAPA/Terminal
-  dataSaidaRecinto?: string;           // IM0036_SAIDA_RECINTO_ALFANDEGA: Conclusão / Saída do Recinto
-
-  // Indicadores de Lead Time Calculados (em dias corridos)
-  leadTimeTransitoDias?: number;       // Embarque -> Chegada
-  leadTimeRegistroDias?: number;       // Chegada -> Registro DI
-  leadTimeDesembaracoDias?: number;    // Registro DI -> Desembaraço
-  leadTimeLiberacaoDias?: number;      // Desembaraço -> Saída do Recinto
-  leadTimeTotalDias?: number;          // Embarque -> Saída do Recinto (ou até o marco mais recente)
-
-  // Status e Ocorrências Operacionais
-  statusGeral: ProcessStatus;          // Status do funil
-  temOcorrencia: boolean;              // True se canal != VERDE ou tempo de desembaraço anômalo
-  motivoOcorrencia?: string;           // Ex: "Parametrização RFB: Canal Vermelho"
-  categoriaOcorrencia?: string;        // "Conferência Física" | "Conferência Documental" | "Pendência Aduaneira" | "Nenhuma"
-  
-  // Unidade Pibernat / Filial
-  filial: string;                      // Filial Pibernat identificada (SBJ, URG, FZI, CHU, STS, ITJ, etc.)
-  cliente: string;                     // "PMI Foods"
-  paisOrigem?: string;                 // País de procedência inferido (Argentina, Uruguai, Paraguai, etc.)
-  
-  // Dados Enriquecidos da Planilha de Follow Operacional da Pibernat
-  exportador?: string;                 // Nome do Exportador na planilha de follow (ex: GARCIA HNOS, LACTOLANDA)
-  fronteiraFollow?: string;            // Fronteira de entrada (URUGUAIANA, FOZ, SÃO BORJA, DIONISIO)
-  statusLpco?: string;                 // DEFERIDO, INSPEÇÃO FISICA, EM EXIGENCIA, EM ANALISE
-  canalInspecao?: string;              // COLETA DE AMOSTRA, CONF FISICA, CONF DOCUMENTAL, EM ANALISE
-  registroLpco?: string;               // Data de registro do LPCO na planilha
-  parecerOperacional?: string;         // Parecer operacional em tempo real da equipe (ex: "Amostra não conforme", "Ag retorno do laboratorio", etc.)
-
-  // Compatibilidade com componentes legados
-  referenciaLace?: string;             // Alias para refPmi
-  poCliente?: string;                  // Alias para refPmi
-  planta?: string;                     // Alias para fabricante / porto
-  isDlv?: boolean;                     // True se modal for entrada/saída ficta
+export interface ProcessContainer {
+  numero: string;
+  prevEntregaPlanta?: string;
+  prevColeta?: string;
+  coletaCarga?: string;
+  entregaPlanta?: string;
+  saidaDestino?: string;
+  limiteDevolucao?: string;
+  devolucao?: string;
+  isDemurrage?: boolean;
 }
 
+export interface ProcessInvoice {
+  id: number;
+  numero: string;
+  dataEmissao?: string;
+  valorTotal: number;
+  dataVencimento?: string;
+}
+
+export interface ProcessObservacao {
+  data?: string;
+  fase: string;
+  usuario: string;
+  descricao: string;
+}
+
+export interface ProcessProduto {
+  item?: number;
+  nome: string;
+  quantidade: number;
+  valorUnitario: number;
+  precoTotal: number;
+  ncm?: string;
+  unidade?: string;
+}
+
+export interface SavoyProcessItem {
+  id: string;                          // Identificador único (documentId ou PROCESSO_NR)
+  documentId?: number | null;          // ID no BPM Savoy
+  numeroProcesso: string;              // Código interno FComex (ex: SPAI2652649)
+  refCliente: string;                  // Referência do cliente Savoy (PO / Pedido de Compra)
+  cliente: string;                     // "Savoy Indústria de Cosméticos S.A."
+  exportador: string;                  // Fornecedor / Fabricante internacional
+  viaTransporte: ModalType;            // Marítimo, Rodoviário, Aéreo
+  modal: ModalType;                    // Alias
+  portoFronteira: string;              // Recinto de despacho (ex: PORTO DE SANTOS, GUARULHOS)
+  produto: string;                     // Descrição da mercadoria / insumos cosméticos
+  canalRfb: CanalRfbType;              // VERDE, AMARELO, VERMELHO, CINZA
+  diNumero?: string;                   // Número da DI ou DUIMP
+  tipoDocumento: TipoDeclaracao;       // 'DI' ou 'DUIMP'
+  statusGeral: string;                 // Fase do processo (Prontidão, Trânsito, Chegada, Desembaraço, Concluído)
+  statusAduaneiro: string;             // LIBERADO, DESEMBARAÇADO, EM ANÁLISE, etc.
+  farolStatus: FarolStatusType;        // 'no_prazo' | 'atencao' | 'atrasado' | 'concluido'
+  farolDiasUteis: number;              // Dias úteis decorridos na etapa
+  temOcorrencia: boolean;              // True se farol atencao/atrasado ou canal != VERDE
+  
+  // Datas cronológicas
+  dataRegistroDi?: string;             // Data de registro da DI
+  dataChegada?: string;                // Previsão ou chegada no recinto/porto
+  dataEmbarque?: string;               // Data de embarque na origem
+  dataDesembaraco?: string;            // Data do desembaraço aduaneiro
+  dataEntrega?: string;                // Data de entrega na planta Savoy
+
+  // Valores financeiros
+  cifUsd: number;                      // Valor CIF em Dólar USD
+  cifBrl: number;                      // Valor CIF em Reais BRL
+  impostosTotal: number;               // Soma de II, IPI, PIS, COFINS, ICMS
+
+  // Objetos filhos das views conectadas
+  containers?: ProcessContainer[];
+  invoices?: ProcessInvoice[];
+  observacoes?: ProcessObservacao[];
+  produtos?: ProcessProduto[];
+
+  // Compatibilidade com componentes legados
+  filial?: string;
+  leadTimeTransitoDias?: number;
+  leadTimeRegistroDias?: number;
+  leadTimeDesembaracoDias?: number;
+  leadTimeLiberacaoDias?: number;
+  leadTimeTotalDias?: number;
+  motivoOcorrencia?: string;
+  categoriaOcorrencia?: string;
+  paisOrigem?: string;
+  poCliente?: string;
+  planta?: string;
+  conhecimento?: string;
+  fabricante?: string;
+}
+
+// Alias para compatibilidade
+export type SavoyProcessItem = SavoyProcessItem;
 
 export interface KpiMetric {
   id: string | number;
@@ -127,7 +156,7 @@ export interface LeadTimeStageData {
   totalProcessos: number;
 }
 
-export interface PmiFilterOptions {
+export interface SavoyFilterOptions {
   periodoAno: string;
   periodoMes: string;
   viaTransporte: string;
@@ -137,6 +166,7 @@ export interface PmiFilterOptions {
   produto: string;
   fabricante: string;
   statusGeral: string;
+  farolStatus?: string;
   busca: string;
   filial?: string;
   // Campos legados
@@ -150,45 +180,130 @@ export interface PmiFilterOptions {
   tipoProcessoFiltro?: string;
 }
 
-export type FilterOptions = PmiFilterOptions;
+export type FilterOptions = SavoyFilterOptions;
+export type SavoyFilterOptions = SavoyFilterOptions;
 
-export interface PmiDashboardData {
+// ============================================================
+// GESTOR DE VIEWS / FONTES DE DADOS CONECTADAS (LOOKER STUDIO)
+// ============================================================
+
+export interface ConnectedDataSource {
+  id: string;
+  tableId: string;
+  projeto: string;
+  dataset: string;
+  tabela: string;
+  tipo: string;
+  status?: string;
+  qtdLinhas?: number;
+  qtdColunas?: number;
+  chavePrimaria: string;
+  chavesEstrangeiras: string[];
+  descricao: string;
+  metricasAlimentadas: string[];
+  esquema?: { nome: string; tipo: string; modo?: string; descricao?: string }[];
+}
+
+export interface DataSourceRelation {
+  id: string;
+  fonteOrigem: string;
+  fonteDestino: string;
+  tipoJoin: string;
+  cardinalidade: string;
+  chaves: { campoOrigem: string; campoDestino: string }[];
+  descricao: string;
+}
+
+export interface MetricMapping {
+  metrica: string;
+  painel: string;
+  viewsUtilizadas: string[];
+  camposUtilizados: string[];
+  regraCalculo: string;
+}
+
+export interface SavoySlaRule {
+  linha: number;
+  metrica: string;
+  observacao?: string | null;
+  unidade: string;
+  faixas: {
+    no_prazo: string;
+    atencao: string;
+    alerta: string;
+    atraso: string;
+  };
+  fase_fluig?: string | null;
+  fase_bi?: string | null;
+  inicio?: string | null;
+  fim?: string | null;
+  condicional?: string | null;
+}
+
+export interface SavoyArmazenagemRule {
+  modal: string;
+  recinto: string;
+  periodos_dias: (number | string)[];
+}
+
+export interface ViewsManagerData {
+  viewsConectadas: ConnectedDataSource[];
+  relacionamentos: DataSourceRelation[];
+  metricMappings: MetricMapping[];
+  slaRules?: SavoySlaRule[];
+  armazenagemRules?: SavoyArmazenagemRule[];
+}
+
+export interface SavoyDashboardData {
+  success?: boolean;
+  client?: string;
+  fromBigQuery?: boolean;
+  timestamp?: string;
   kpis: {
     totalProcessos: number;
-    totalEmbarques?: number;            // Alias
-    totalProcessosGeral?: number;       // Alias
+    totalEmbarques?: number;
+    totalProcessosGeral?: number;
     processosConcluidos: number;
     processosEmAndamento: number;
-    processosEmTransito: number;
+    processosNoPrazo?: number;
+    processosEmAtencao?: number;
+    processosEmAtraso?: number;
+    processosEmTransito?: number;
     taxaCanalVerdePercent: number;
     totalCanalVerde: number;
     totalCanalAmarelo: number;
     totalCanalVermelho: number;
     totalCanalCinza: number;
-    totalDuimp: number;
-    totalDi: number;
-    taxaAdocaoDuimpPercent: number;
+    totalDuimp?: number;
+    totalDi?: number;
+    taxaAdocaoDuimpPercent?: number;
     leadTimeMedioGeralDias: number;
-    leadTimeTransitoMedioDias: number;
+    leadTimeTransitoMedioDias?: number;
     leadTimeDesembaracoMedioDias: number;
-    leadTimeLiberacaoMedioDias: number;
-    totalComLi: number;
-    totalComLpco: number;
-    totalComConhecimento: number;
-    taxaOcorrenciasPercent: number;
+    leadTimeLiberacaoMedioDias?: number;
+    totalComLi?: number;
+    totalComLpco?: number;
+    totalComConhecimento?: number;
+    taxaOcorrenciasPercent?: number;
+    cifTotalUsd?: number;
+    cifTotalBrl?: number;
+    impostosTotalBrl?: number;
+    totalContainers?: number;
+    totalInvoices?: number;
   };
   volumetriaPorMes: ModalMonthlyData[];
-  embarquesPorModalMes?: ModalMonthlyData[]; // Alias
+  embarquesPorModalMes?: ModalMonthlyData[];
   distribuicaoCanais: CanalDistribution[];
   distribuicaoPortos: PortoDistribution[];
   distribuicaoProdutos: ProdutoDistribution[];
-  distribuicaoFabricantes: FabricanteDistribution[];
-  leadTimeEtapas: LeadTimeStageData[];
+  distribuicaoFabricantes?: FabricanteDistribution[];
+  leadTimeEtapas?: LeadTimeStageData[];
   distribuicaoVias: { via: string; quantidade: number; percentual: number }[];
-  processos: PmiProcessItem[];
-  // Campos de integridade
+  processos: SavoyProcessItem[];
+  viewsManager?: ViewsManagerData;
   integridadeDados?: { campo: string; preenchidos: number; total: number; percentual: number; categoria: string }[];
 }
+
 
 export type UserRole = "operacao" | "cliente" | "admin";
 export type UserLanguage = "pt" | "es" | "en";

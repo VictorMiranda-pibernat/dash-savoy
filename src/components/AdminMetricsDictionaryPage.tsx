@@ -51,9 +51,9 @@ export function AdminMetricsDictionaryPage({ onBack, language = "pt" }: AdminMet
       camposUtilizados: "Modal; Processos;",
       formula: "Processos / Modal",
       indexador: "Data de desembaraço (IM0028_PROCESSO_DESEMBARACADO)",
-      slaMeta: "Sem SLA (Painel de KPI & Volumetria acordado com PMI Foods)",
+      slaMeta: "Sem SLA (Painel de KPI & Volumetria acordado com Savoy Indústria de Cosméticos)",
       filtro: "Por modal (Rodoviário, Marítimo, Aéreo, Entrada/Saída Ficta)",
-      comentario: "Frequência de atualização da base: 1x por dia (Carga diária automática BigQuery via view PMI_FCOMEX_IMPO).",
+      comentario: "Frequência de atualização da base: 1x por dia (Carga diária automática BigQuery via view Savoy_FCOMEX_IMPO).",
       origemBigQuery: "VIA_DE_TRANSPORTE, NUMERO, IM0028_PROCESSO_DESEMBARACADO",
       exemploOperacional: "Consolida o total de despachos desembaraçados segregados por modal de transporte internacional."
     },
@@ -61,14 +61,14 @@ export function AdminMetricsDictionaryPage({ onBack, language = "pt" }: AdminMet
       id: "M01",
       titulo: "VOLUMETRIA MENSAL DE IMPORTAÇÃO",
       categoria: "Volumetria",
-      camposUtilizados: "Data de desembaraço; Processos; Ref PMI; Filial;",
+      camposUtilizados: "Data de desembaraço; Processos; Ref Savoy; Filial;",
       formula: "COUNT(DISTINCT NUMERO) agrupado por Mês/Ano da Data de Desembaraço",
       indexador: "Data de desembaraço",
       slaMeta: "Sem SLA vinculado",
       filtro: "Por Mês/Ano, Por Modal, Por Porto/Fronteira, Por Filial Pibernat",
       comentario: "Indexador oficial por Data de Desembaraço (IM0028) ou Registro da DI (IM0023). Atualização da base 1x por dia.",
-      origemBigQuery: "IM0028_PROCESSO_DESEMBARACADO, NUMERO, REF_PMI, FILIAL",
-      exemploOperacional: "Acompanhamento da evolução mensal do fluxo de importação da PMI Foods."
+      origemBigQuery: "IM0028_PROCESSO_DESEMBARACADO, NUMERO, REF_Savoy, FILIAL",
+      exemploOperacional: "Acompanhamento da evolução mensal do fluxo de importação da Savoy Indústria de Cosméticos."
     },
     {
       id: "M02",
@@ -146,19 +146,19 @@ export function AdminMetricsDictionaryPage({ onBack, language = "pt" }: AdminMet
       filtro: "Por modal, Por porto/fronteira, Por produto",
       comentario: "Lead time completo do ciclo logístico e aduaneiro. Média geral histórica: 5.5 dias. Atualização 1x por dia.",
       origemBigQuery: "IM0013_DATA_EMBARQUE, IM0036_SAIDA_RECINTO_ALFANDEGA",
-      exemploOperacional: "Indicador macro da velocidade da supply chain de importação da PMI Foods."
+      exemploOperacional: "Indicador macro da velocidade da supply chain de importação da Savoy Indústria de Cosméticos."
     },
     {
       id: "M08",
       titulo: "FOLLOW OPERACIONAL DIÁRIO & STATUS LPCO (MAPA / VIGIAGRO)",
       categoria: "Follow Operacional",
-      camposUtilizados: "Ref PMI; Exportador; Fronteira; LPCO; Status LPCO; Canal Inspeção; Parecer Operacional;",
+      camposUtilizados: "Ref Savoy; Exportador; Fronteira; LPCO; Status LPCO; Canal Inspeção; Parecer Operacional;",
       formula: "Consolidação dos 28 registros diários de fronteira da planilha operacional",
       indexador: "Data de desembaraço / Chegada na fronteira",
       slaMeta: "Sem SLA",
       filtro: "Por Status LPCO (Deferido, Inspeção Física, Em Análise, Exigência), Por Canal de Inspeção, Por Fronteira",
-      comentario: "Espelho da planilha FOLLOW PMI enviada pela operação da Pibernat ao cliente. Atualização 1x por dia.",
-      origemBigQuery: "REF_PMI, FABRICANTE, PORTO_FRONTEIRA, LPCO_NUMERO",
+      comentario: "Espelho da planilha FOLLOW Savoy enviada pela operação da Pibernat ao cliente. Atualização 1x por dia.",
+      origemBigQuery: "REF_Savoy, FABRICANTE, PORTO_FRONTEIRA, LPCO_NUMERO",
       exemploOperacional: "Acompanhamento cirúrgico de coletas de amostras, laudos de laboratório e pareceres diários."
     },
     {
@@ -210,7 +210,7 @@ export function AdminMetricsDictionaryPage({ onBack, language = "pt" }: AdminMet
               </span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950 px-2.5 py-0.5 rounded border border-emerald-800/60 font-bold flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                Padrão Operacional PMI Foods
+                Padrão Operacional Savoy Indústria de Cosméticos
               </span>
               <span className="text-[10px] font-mono text-amber-300 bg-amber-950/80 px-2.5 py-0.5 rounded border border-amber-800/60 font-bold flex items-center gap-1">
                 <RefreshCw className="w-3 h-3 text-amber-400" />
@@ -228,12 +228,12 @@ export function AdminMetricsDictionaryPage({ onBack, language = "pt" }: AdminMet
       </div>
 
       {/* ============================================================
-       * BANNER DE DIRETRIZES TÉCNICAS (PADRÃO PMI FOODS)
+       * BANNER DE DIRETRIZES TÉCNICAS (PADRÃO Savoy FOODS)
        * ============================================================ */}
       <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-950/50 via-slate-900 to-indigo-950/40 border border-blue-800/40 shadow-xl space-y-3">
         <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
           <Info className="w-4 h-4" />
-          <span>Diretrizes Oficiais de Governança de Indicadores (Pibernat x PMI Foods)</span>
+          <span>Diretrizes Oficiais de Governança de Indicadores (Pibernat x Savoy Indústria de Cosméticos)</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">

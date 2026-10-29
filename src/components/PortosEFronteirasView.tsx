@@ -26,13 +26,13 @@ import {
   CartesianGrid,
   LabelList 
 } from "recharts";
-import type { PortoDistribution, PmiProcessItem } from "../types";
+import type { PortoDistribution, SavoyProcessItem } from "../types";
 import { formatNumberBr } from "../utils";
 import { ChartGradients, formatPortoChartLabel } from "./ChartComponents";
 
 interface PortosEFronteirasViewProps {
   distribuicaoPortos: PortoDistribution[];
-  processes?: PmiProcessItem[];
+  processes?: SavoyProcessItem[];
   onSelectPorto?: (porto: string) => void;
 }
 
@@ -105,7 +105,7 @@ export function PortosEFronteirasView({
               PONTOS DE ENTRADA & RECINTOS ALFANDEGADOS
             </span>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold">
-              PMI FOODS
+              Savoy FOODS
             </span>
           </div>
 
@@ -113,7 +113,7 @@ export function PortosEFronteirasView({
             Distribuição por Ponto de Ingresso no Brasil
           </h2>
           <p className="text-xs text-slate-300 max-w-3xl leading-relaxed">
-            Mapeamento analítico e volumetria das cargas da PMI Foods por inspetoria e alfândega da Receita Federal.
+            Mapeamento analítico e volumetria das cargas da Savoy Indústria de Cosméticos por inspetoria e alfândega da Receita Federal.
             Acompanhe a concentração de entrada entre as fronteiras do Mercosul e os portos marítimos.
           </p>
         </div>
@@ -244,7 +244,7 @@ export function PortosEFronteirasView({
                             {formatNumberBr(data.processos)} processos
                           </div>
                           <div className="text-slate-400 text-[11px]">
-                            Representa <strong>{data.percentual}%</strong> de toda a importação PMI
+                            Representa <strong>{data.percentual}%</strong> de toda a importação Savoy
                           </div>
                         </div>
                       );
@@ -348,7 +348,7 @@ export function PortosEFronteirasView({
             </p>
           </div>
           <span className="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
-            Base 100% PMI Foods
+            Base 100% Savoy Indústria de Cosméticos
           </span>
         </div>
 
