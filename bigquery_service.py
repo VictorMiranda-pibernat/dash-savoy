@@ -989,8 +989,14 @@ class SavoyBigQueryService:
 
     @classmethod
     def get_client(cls) -> bigquery.Client:
-        execution_project = os.environ.get("GOOGLE_CLOUD_PROJECT", "warehouse-pibernat").strip()
-        return bigquery.Client(project=execution_project)
+        # Usa o projeto atual da infraestrutura para criação do Job
+        billing_project = os.environ.get("BIGQUERY_BILLING_PROJECT") or os.environ.get("GOOGLE_CLOUD_PROJECT")
+        if billing_project and billing_project.strip() != "warehouse-pibernat":
+            return bigquery.Client(project=billing_project.strip())
+        try:
+            return bigquery.Client()
+        except Exception:
+            return bigquery.Client(project="warehouse-pibernat")
 
     @classmethod
     def safe_float(cls, val: Any) -> float:

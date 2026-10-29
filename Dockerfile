@@ -12,7 +12,6 @@ WORKDIR /app
 
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
-ENV GOOGLE_CLOUD_PROJECT=warehouse-pibernat
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
