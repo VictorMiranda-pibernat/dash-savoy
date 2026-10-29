@@ -94,6 +94,11 @@ export interface SavoyProcessItem {
   dataEmbarque?: string;               // Data de embarque na origem
   dataDesembaraco?: string;            // Data do desembaraço aduaneiro
   dataEntrega?: string;                // Data de entrega na planta Savoy
+  faseSavoy?: string;
+  etapaSlaAtual?: string;
+  diasArmazenagem?: number;
+  periodoArmazenagem?: string;
+  riscoArmazenagem?: "normal" | "alerta" | "critico";
 
   // Valores financeiros
   cifUsd: number;                      // Valor CIF em Dólar USD
@@ -123,7 +128,6 @@ export interface SavoyProcessItem {
 }
 
 // Alias para compatibilidade
-export type SavoyProcessItem = SavoyProcessItem;
 
 export interface KpiMetric {
   id: string | number;
@@ -206,7 +210,6 @@ export interface SavoyFilterOptions {
 }
 
 export type FilterOptions = SavoyFilterOptions;
-export type SavoyFilterOptions = SavoyFilterOptions;
 
 // ============================================================
 // GESTOR DE VIEWS / FONTES DE DADOS CONECTADAS (LOOKER STUDIO)
@@ -315,7 +318,14 @@ export interface SavoyDashboardData {
     impostosTotalBrl?: number;
     totalContainers?: number;
     totalInvoices?: number;
+    distribuicaoFasesSavoy?: Record<string, number>;
+    distribuicaoArmazenagem?: Record<string, number>;
+    totalProcessosArmazenagem?: number;
+    totalRiscoArmazenagem?: number;
+    taxaAderenciaSla?: number;
+    auditoria?: AuditoriaData;
   };
+  auditoria?: AuditoriaData;
   volumetriaPorMes: ModalMonthlyData[];
   embarquesPorModalMes?: ModalMonthlyData[];
   distribuicaoCanais: CanalDistribution[];

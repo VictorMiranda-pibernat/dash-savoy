@@ -138,6 +138,44 @@ export function FollowOperacionalView({
     return "bg-slate-800 text-slate-400 border-slate-700";
   };
 
+  // Dados analíticos das regras da Planilha Savoy (SLA & Armazenagem)
+  const fasesChartData = useMemo(() => {
+    const counts: Record<string, number> = {
+      "Prontidão": 0,
+      "Pré-Alerta": 0,
+      "Trânsito Internacional": 0,
+      "Gestão Aduaneira": 0,
+      "Entrega da Carga": 0,
+      "Conclusão": 0
+    };
+    processes.forEach(p => {
+      const f = p.faseSavoy || "Conclusão";
+      if (counts[f] !== undefined) counts[f]++;
+      else if (f.includes("Pront")) counts["Prontidão"]++;
+      else if (f.includes("Alerta")) counts["Pré-Alerta"]++;
+      else if (f.includes("Trâns")) counts["Trânsito Internacional"]++;
+      else if (f.includes("Aduan")) counts["Gestão Aduaneira"]++;
+      else if (f.includes("Entreg")) counts["Entrega da Carga"]++;
+      else counts["Conclusão"]++;
+    });
+    return Object.entries(counts).map(([name, total]) => ({ name, total }));
+  }, [processes]);
+
+  const armazenagemChartData = useMemo(() => {
+    let p1 = 0, p2 = 0, p3 = 0;
+    processes.forEach(p => {
+      const arm = p.periodoArmazenagem || "";
+      if (arm.includes("1º")) p1++;
+      else if (arm.includes("2º")) p2++;
+      else if (arm.includes("3º")) p3++;
+    });
+    return [
+      { name: "1º Período (Normal)", total: p1, color: "#10b981" },
+      { name: "2º Período (Atenção)", total: p2, color: "#f59e0b" },
+      { name: "3º+ Período (Crítico)", total: p3, color: "#ef4444" }
+    ];
+  }, [processes]);
+
   return (
     <div className="space-y-6 animate-fadeIn pb-16">
       
