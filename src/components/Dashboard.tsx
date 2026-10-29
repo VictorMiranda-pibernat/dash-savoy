@@ -38,7 +38,11 @@ import {
   Globe2,
   Receipt,
   ClipboardList,
-  X
+  X,
+  Menu,
+  Lock,
+  ChevronsLeft,
+  ChevronsRight
 } from "lucide-react";
 import { getTranslation, Language } from "../i18n";
 import { 
@@ -236,7 +240,32 @@ export function Dashboard({
   const [currentLang, setCurrentLang] = useState<Language>(() => (userLanguage as Language) || "pt");
   const t = getTranslation(currentLang);
 
-  const [activeTab, setActiveTab] = useState<"visao-geral" | "follow-operacional" | "gestor-views" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario">("follow-operacional");
+  type DashboardTab = "visao-geral" | "follow-operacional" | "gestor-views" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
+  const INTERNAL_TABS: DashboardTab[] = ["gestor-views", "dicionario", "guia-operacional"];
+  const [activeTab, setActiveTab] = useState<DashboardTab>("follow-operacional");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem("savoy-sidebar") === "collapsed");
+
+  // Modo de acesso: o link padrão é a visão do CLIENTE.
+  // A área de Controle Interno só aparece com ?modo=interno (fica salvo no navegador; ?modo=cliente remove).
+  const [modoInterno] = useState<boolean>(() => {
+    try {
+      const modo = new URLSearchParams(window.location.search).get("modo");
+      if (modo === "interno") localStorage.setItem("savoy-modo", "interno");
+      if (modo === "cliente") localStorage.removeItem("savoy-modo");
+      return localStorage.getItem("savoy-modo") === "interno";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!modoInterno && INTERNAL_TABS.includes(activeTab)) setActiveTab("follow-operacional");
+  }, [modoInterno, activeTab]);
+
+  useEffect(() => {
+    localStorage.setItem("savoy-sidebar", sidebarCollapsed ? "collapsed" : "expanded");
+  }, [sidebarCollapsed]);
   const [selectedProcess, setSelectedProcess] = useState<SavoyProcessItem | null>(null);
   const [volumetriaChartType, setVolumetriaChartType] = useState<"bar" | "area">("bar");
 
@@ -348,7 +377,7 @@ export function Dashboard({
     const searchLower = filtros.busca.trim().toLowerCase();
 
     return rawProcessos.filter(p => {
-      // Filtro de Ano (Indexador: Data de Desembaraço)
+      // Filtro de Ano (Competência: Data de Desembaraço)
       if (filtros.periodoAno !== "TODOS") {
         const dRef = p.dataDesembaraco || p.dataRegistroDi || p.dataChegada || p.dataEmbarque;
         if (!dRef || !dRef.startsWith(filtros.periodoAno)) return false;
@@ -630,209 +659,217 @@ export function Dashboard({
           <div className="w-10 h-10 border-4 border-indigo-500/30 border-b-indigo-500 rounded-full animate-spin absolute inset-0 m-auto" />
         </div>
         <div className="text-center space-y-1">
-          <h2 className="text-lg font-bold text-white tracking-wide">Carregando Dashboard Savoy...</h2>
-          <p className="text-xs text-slate-400 font-mono">Conectando a BigQuery: warehouse-pibernat (consultas_programadas + SPA)</p>
+          <h2 className="text-lg font-bold text-white tracking-wide">Carregando Portal Savoy...</h2>
+          <p className="text-xs text-slate-400 font-mono">Preparando os indicadores de importação</p>
         </div>
       </div>
     );
   }
 
+  // ============================================================
+  // MENU LATERAL — agrupado por contexto de uso
+  // ============================================================
+  const NAV_GROUPS: { titulo: string; interno?: boolean; itens: { id: DashboardTab; label: string; desc: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] }[] = [
+    {
+      titulo: "Acompanhamento",
+      itens: [
+        { id: "follow-operacional", label: "Farol Operacional", desc: "Status, prazos e alertas dos processos em andamento", icon: Activity },
+        { id: "processos", label: "Processos", desc: "Lista completa com ficha detalhada de cada processo", icon: ClipboardList, badge: filteredProcessos.length },
+      ],
+    },
+    {
+      titulo: "Indicadores",
+      itens: [
+        { id: "visao-geral", label: "Visão Geral", desc: "KPIs consolidados e volumetria mensal", icon: BarChart3 },
+        { id: "lead-time", label: "Tempos de Ciclo", desc: "Lead time médio entre as etapas da importação", icon: Clock },
+        { id: "modais-averbados", label: "Modais & Volumes", desc: "Distribuição por modal de transporte", icon: Truck },
+        { id: "canais", label: "Parametrização RFB", desc: "Canais de conferência aduaneira", icon: ShieldCheck },
+        { id: "portos", label: "Portos & Recintos", desc: "Pontos de entrada e recintos de despacho", icon: MapPin },
+      ],
+    },
+    {
+      titulo: "Controle Interno",
+      interno: true,
+      itens: [
+        { id: "gestor-views", label: "Gestor de Views", desc: "Fontes conectadas, mesclagens, métricas, SLAs e armazenagem", icon: Database },
+        { id: "dicionario", label: "Dicionário de KPIs", desc: "Fichas técnicas e regras de cálculo dos indicadores", icon: HelpCircle },
+        { id: "guia-operacional", label: "Guia Operacional", desc: "Marcos e fluxo operacional da importação", icon: BookOpen },
+      ],
+    },
+  ];
+  const visibleNavGroups = NAV_GROUPS.filter(g => !g.interno || modoInterno);
+  const currentGroup = visibleNavGroups.find(g => g.itens.some(i => i.id === activeTab));
+  const currentNavItem = currentGroup?.itens.find(i => i.id === activeTab);
+  const ultimaAtualizacao = dashboardData?.timestamp
+    ? new Date(dashboardData.timestamp).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  const handleNavigate = (id: DashboardTab) => {
+    setActiveTab(id);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <div className="min-h-screen text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950" style={{background:'var(--bg-page)'}}>
-      
+    <div className="min-h-screen flex text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950" style={{background:'var(--bg-page)'}}>
+
+      {/* Fundo escuro do menu no celular */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden" onClick={() => setMobileMenuOpen(false)} />
+      )}
+
       {/* ============================================================
-       * HEADER PRINCIPAL
+       * MENU LATERAL
        * ============================================================ */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl border-b transition-colors" style={{background:'var(--glass-bg)', borderColor:'var(--border-base)'}}>
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          
-          {/* Logos Oficiais Pibernat & Savoy Indústria de Cosméticos */}
-          <div className="flex items-center gap-3.5 flex-wrap">
-            <div className="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700/70 shadow-sm shrink-0">
-              <a 
-                href="https://www.pibernat.com.br" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                title="Pibernat Logística - www.pibernat.com.br"
-                className="hover:opacity-80 transition-opacity flex items-center"
+      <aside
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen lg:h-[100dvh] self-start shrink-0 flex flex-col border-r transition-all duration-300 w-72 ${sidebarCollapsed ? "lg:w-[76px]" : "lg:w-64"} ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        style={{background:'var(--bg-card)', borderColor:'var(--border-base)'}}
+      >
+        {/* Marca */}
+        <div className={`h-16 flex items-center gap-2 border-b ${sidebarCollapsed ? "lg:justify-center px-4 lg:px-2" : "px-4"} justify-between`} style={{borderColor:'var(--border-base)'}}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src={theme === "dark" ? "/savoy_logo_white.svg" : "/savoy_logo.svg"} alt="Savoy" className="h-8 w-auto shrink-0 object-contain" />
+          </div>
+          <button className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white" onClick={() => setMobileMenuOpen(false)} aria-label="Fechar menu">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Navegação */}
+        <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-5">
+          {visibleNavGroups.map(group => (
+            <div key={group.titulo}>
+              <p className={`px-2 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] flex items-center gap-1.5 ${group.interno ? "text-rose-300/80" : "text-slate-500"} ${sidebarCollapsed ? "lg:hidden" : ""}`}>
+                {group.interno && <Lock className="w-3 h-3" />}
+                {group.titulo}
+              </p>
+              {sidebarCollapsed && <div className={`hidden lg:block mx-auto mb-2 h-px w-8 ${group.interno ? "bg-rose-500/40" : "bg-slate-700/60"}`} />}
+              <div className="space-y-0.5">
+                {group.itens.map(item => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNavigate(item.id)}
+                      title={item.label}
+                      className={`group relative w-full flex items-center gap-3 rounded-xl text-left transition-all px-3 py-2 ${sidebarCollapsed ? "lg:justify-center lg:px-0 lg:py-2.5" : ""} ${
+                        isActive
+                          ? "bg-amber-500/15 text-amber-500 font-bold"
+                          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50"
+                      }`}
+                    >
+                      {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-amber-400" />}
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-amber-500" : "text-slate-500 group-hover:text-slate-300"}`} />
+                      <span className={`flex-1 min-w-0 text-[13px] font-semibold truncate ${sidebarCollapsed ? "lg:hidden" : ""}`}>{item.label}</span>
+                      {item.badge !== undefined && (
+                        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md ${sidebarCollapsed ? "lg:hidden" : ""} ${isActive ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"}`}>
+                          {formatNumberBr(item.badge)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* Rodapé do menu */}
+        <div className="border-t p-3 space-y-1" style={{borderColor:'var(--border-base)'}}>
+          <div className={`flex items-center gap-2 px-2 py-1.5 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
+            <img src={theme === "dark" ? "/pibernat_white.svg" : "/pibernat_dark.svg"} alt="Pibernat Logística" className="h-4 w-auto object-contain opacity-80" />
+            <span className="text-[10px] text-slate-500 truncate">Operação Pibernat Logística</span>
+          </div>
+          <button
+            onClick={() => setSidebarCollapsed(v => !v)}
+            className="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all"
+            title={sidebarCollapsed ? "Expandir menu" : "Recolher menu"}
+          >
+            {sidebarCollapsed ? <ChevronsRight className="w-4 h-4" /> : (<><ChevronsLeft className="w-4 h-4" /><span>Recolher menu</span></>)}
+          </button>
+        </div>
+      </aside>
+
+      {/* ============================================================
+       * ÁREA PRINCIPAL
+       * ============================================================ */}
+      <div className="flex-1 min-w-0 flex flex-col">
+
+        {/* Barra superior: título da página + ações */}
+        <header className="sticky top-0 z-30 backdrop-blur-xl border-b transition-colors" style={{background:'var(--glass-bg)', borderColor:'var(--border-base)'}}>
+          <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white"
+                aria-label="Abrir menu"
               >
-                <img 
-                  src={theme === "dark" ? "/pibernat_white.svg" : "/pibernat_dark.svg"} 
-                  alt="Pibernat Logística" 
-                  className="h-7 w-auto object-contain" 
-                />
-              </a>
-              <span className="text-slate-600 font-bold text-xs">✕</span>
-              <div 
-                title="Savoy Indústria de Cosméticos S.A."
-                className="flex items-center"
-              >
-                <img 
-                  src={theme === "dark" ? "/savoy_logo_white.svg" : "/savoy_logo.svg"} 
-                  alt="Savoy Indústria de Cosméticos" 
-                  className="h-7 w-auto object-contain" 
-                />
+                <Menu className="w-4 h-4" />
+              </button>
+              <div className="min-w-0">
+                <div className="hidden sm:flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                  <span className={currentGroup?.interno ? "text-rose-300/80" : ""}>{currentGroup?.titulo}</span>
+                  <ChevronRight className="w-3 h-3" />
+                  <span className="text-slate-400">{currentNavItem?.label}</span>
+                </div>
+                <h1 className="text-base sm:text-lg font-bold text-white truncate leading-tight">{currentNavItem?.label}</h1>
+                <p className="hidden md:block text-[11px] text-slate-400 truncate">{currentNavItem?.desc}</p>
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-extrabold text-sm tracking-wider text-white">PIBERNAT</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold">
-                  LOGÍSTICA
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
-                  SAVOY COSMÉTICOS
-                </span>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1.5">
+            <div className="flex items-center gap-2 shrink-0">
+              {ultimaAtualizacao && (
+                <span className="hidden xl:flex items-center gap-1.5 text-[11px] text-slate-400 px-2.5 py-1.5 rounded-xl border border-slate-800">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Portal do Cliente
+                  Atualizado em {ultimaAtualizacao}
                 </span>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold flex items-center gap-1">
-                  <RefreshCw className="w-3 h-3 text-cyan-400" />
-                  Atualização: 1x ao dia
+              )}
+              {modoInterno && (
+                <span className="hidden md:flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30" title="Acesso com Controle Interno habilitado">
+                  <Lock className="w-3 h-3" /> Interno
                 </span>
-              </div>
-              <h1 className="text-xs text-slate-300 font-medium">
-                Portal de Indicadores de Importação • Volumetria, Parametrização & Modais Averbados
-              </h1>
+              )}
+              <button
+                onClick={() => loadData(true)}
+                disabled={isRefreshing}
+                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                title="Recarregar dados"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">{isRefreshing ? 'Atualizando...' : 'Atualizar'}</span>
+              </button>
+              <button
+                onClick={handleExportCsv}
+                className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                title="Exportar processos para planilha (CSV)"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="hidden sm:inline">Exportar</span>
+              </button>
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition-all shadow-sm"
+                title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+              >
+                {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+              </button>
+              <button
+                onClick={() => setCurrentLang(prev => (prev === "pt" ? "es" : "pt"))}
+                className="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-slate-300 hover:text-white transition-all shadow-sm items-center gap-1"
+                title="Alternar idioma (PT / ES)"
+              >
+                <Globe2 className="w-3.5 h-3.5 text-slate-400" />
+                <span>{currentLang.toUpperCase()}</span>
+              </button>
             </div>
           </div>
-
-          {/* Ferramentas do Header: Atualizar, Exportar, Tema, Idioma, Usuário, Logout */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {/* Atualizar Dados */}
-            <button
-              onClick={() => loadData(true)}
-              disabled={isRefreshing}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
-              title="Recarregar dados do BigQuery"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-blue-400 ${isRefreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{isRefreshing ? 'Recarregando...' : 'Atualizar'}</span>
-            </button>
-
-            {/* Exportar CSV */}
-            <button
-              onClick={handleExportCsv}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
-              title="Exportar processos para planilha CSV"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">Exportar CSV</span>
-            </button>
-
-            {/* Alternar Tema */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition-all shadow-sm"
-              title={theme === "dark" ? "Mudar para Modo Claro" : "Mudar para Modo Escuro"}
-            >
-              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
-            </button>
-
-            {/* Alternar Idioma */}
-            <button
-              onClick={() => setCurrentLang(prev => (prev === "pt" ? "es" : "pt"))}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-slate-300 hover:text-white transition-all shadow-sm flex items-center gap-1"
-              title="Alternar idioma (PT / ES)"
-            >
-              <Globe2 className="w-3.5 h-3.5 text-slate-400" />
-              <span>{currentLang.toUpperCase()}</span>
-            </button>
-
-            {/* Perfil Operacional */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-              <div className="hidden lg:block text-right">
-                <span className="text-xs font-bold text-white block truncate max-w-[140px]">{userName || userLogin || "Savoy Indústria de Cosméticos"}</span>
-                <span className="text-[10px] font-mono text-slate-400 block">{userRole === "operacao" ? "Equipe Operacional" : "Supply Chain"}</span>
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-        {/* ============================================================
-         * BARRA DE NAVEGAÇÃO DE ABAS
-         * ============================================================ */}
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1 pb-2">
-          {/* Abas Operacionais Principais Savoy */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            {[
-              { id: "follow-operacional", label: "Farol Operacional Savoy", icon: Clock },
-              { id: "visao-geral", label: "Visão Geral & KPIs", icon: BarChart3 },
-              { id: "gestor-views", label: "Gestor de Views (Looker)", icon: Database },
-              { id: "lead-time", label: "Tempos de Ciclo", icon: Clock },
-              { id: "modais-averbados", label: "Modais & Volumes", icon: Truck },
-              { id: "canais", label: "Parametrização RFB", icon: ShieldCheck },
-              { id: "portos", label: "Portos & Recintos", icon: MapPin },
-              { id: "processos", label: `Processos (${filteredProcessos.length})`, icon: Layers },
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                    isActive
-                      ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-slate-500'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Documentação e Fichas Técnicas (Discreto na Direita) */}
-          <div className="flex items-center gap-1.5 pl-3 border-l border-slate-800 shrink-0">
-            <button
-              onClick={() => setActiveTab("gestor-views")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === "gestor-views"
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                  : 'text-amber-400 hover:text-amber-300 hover:bg-slate-900/60'
-              }`}
-              title="Gestor de Fontes Conectadas do BigQuery (Estilo Looker Studio)"
-            >
-              <Database className="w-3.5 h-3.5 text-amber-400" />
-              <span>Gestor de Views</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("dicionario")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === "dicionario"
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                  : 'text-slate-400 hover:text-amber-300 hover:bg-slate-900/60'
-              }`}
-              title="Fichas Técnicas dos Indicadores Savoy"
-            >
-              <HelpCircle className="w-3.5 h-3.5 text-slate-400" />
-              <span>Dicionário de KPIs</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("guia-operacional")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                activeTab === "guia-operacional"
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                  : 'text-slate-400 hover:text-amber-300 hover:bg-slate-900/60'
-              }`}
-              title="Guia do Usuário"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-              <span>Guia Savoy</span>
-            </button>
-          </div>
-        </div>
-      </header>
+        </header>
 
       {/* ============================================================
        * CORPO DO DASHBOARD
        * ============================================================ */}
-      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         {/* Gestor de Views & Fontes de Dados Conectadas (Estilo Looker Studio) */}
         {activeTab === "gestor-views" && (
@@ -883,7 +920,7 @@ export function Dashboard({
                   <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
                     Filtros de Importação & Segmentação Operacional
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold" title="Indexador oficial de competência acordado: Data de Desembaraço (IM0028)">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold" title="Período de competência considerado: Data de Desembaraço">
                     Indexador: Data de Desembaraço
                   </span>
                   {hasActiveFilters && (
@@ -1462,7 +1499,7 @@ export function Dashboard({
                         <span>Funil de Lead Time das 5 Etapas do Fluxo de Importação</span>
                       </h3>
                       <p className="text-xs text-slate-400">
-                        Tempo médio em dias corridos apurado entre cada marco operacional do FComex
+                        Tempo médio em dias corridos entre cada marco operacional
                       </p>
                     </div>
                     <div className="text-right">
@@ -1831,7 +1868,7 @@ export function Dashboard({
 
                       <div>
                         <div className="flex items-center justify-between mb-1 text-[11px] font-mono">
-                          <span className="text-slate-300">Processos Desembaraçados pela RFB (IM0028)</span>
+                          <span className="text-slate-300">Processos Desembaraçados pela RFB</span>
                           <span className="text-amber-400 font-bold">{metricasAverbacao.taxaDesembaraco}%</span>
                         </div>
                         <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
@@ -1841,7 +1878,7 @@ export function Dashboard({
 
                       <div>
                         <div className="flex items-center justify-between mb-1 text-[11px] font-mono">
-                          <span className="text-slate-300">Saída Efetiva do Recinto Aduaneiro (IM0036)</span>
+                          <span className="text-slate-300">Saída Efetiva do Recinto Aduaneiro</span>
                           <span className="text-cyan-400 font-bold">{((metricasAverbacao.comSaida / (filteredProcessos.length || 1)) * 100).toFixed(1)}%</span>
                         </div>
                         <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
@@ -2253,7 +2290,19 @@ export function Dashboard({
 
       </main>
 
-      {/* Modal da Ficha do Processo */}
+        {/* Rodapé */}
+        <footer className="border-t mt-8 py-5 text-[11px] text-slate-500" style={{borderColor:'var(--border-base)'}}>
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>© 2026 Pibernat Logística · Savoy Indústria de Cosméticos S.A.</span>
+            <span className="flex items-center gap-1.5 text-amber-400/90">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              Portal de Importação Savoy
+            </span>
+          </div>
+        </footer>
+      </div>
+
+      {/* Ficha do Processo */}
       {selectedProcess && (
         <ProcessDetailModal
           process={selectedProcess}
@@ -2261,18 +2310,6 @@ export function Dashboard({
           language={currentLang}
         />
       )}
-
-      {/* Rodapé Corporativo */}
-      <footer className="border-t mt-12 py-6 text-center text-xs font-mono text-slate-500" style={{borderColor:'var(--border-base)', background:'var(--bg-header)'}}>
-        <div className="max-w-[1600px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>© 2026 Pibernat Logística & Savoy Indústria de Cosméticos S.A. — Todos os direitos reservados.</span>
-          <span className="flex items-center gap-1.5 text-amber-400">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
-            Painel de Controle Operacional & Farol de Importação • Savoy
-          </span>
-        </div>
-      </footer>
-
     </div>
   );
 }

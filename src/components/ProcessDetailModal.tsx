@@ -102,7 +102,7 @@ export function ProcessDetailModal({
               {process.documentId && (
                 <>
                   <span>•</span>
-                  <span className="font-mono text-cyan-400">BPM DocumentID: #{process.documentId}</span>
+                  <span className="font-mono text-cyan-400">ID #{process.documentId}</span>
                 </>
               )}
             </p>
@@ -126,7 +126,7 @@ export function ProcessDetailModal({
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            Visão Geral & FCOMEX
+            Visão Geral
           </button>
 
           <button
@@ -176,7 +176,7 @@ export function ProcessDetailModal({
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            Timeline BPM ({process.observacoes?.length || 0})
+            Histórico ({process.observacoes?.length || 0})
           </button>
         </div>
 
@@ -355,7 +355,7 @@ export function ProcessDetailModal({
           <div className="space-y-3 relative z-10">
             {(!process.invoices || process.invoices.length === 0) ? (
               <div className="p-8 text-center bg-slate-950 rounded-xl border border-slate-800 text-slate-400 text-xs">
-                Nenhuma fatura comercial vinculada no BPM.
+                Nenhuma fatura comercial vinculada a este processo.
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
@@ -391,7 +391,7 @@ export function ProcessDetailModal({
           <div className="space-y-3 relative z-10">
             {(!process.produtos || process.produtos.length === 0) ? (
               <div className="p-8 text-center bg-slate-950 rounded-xl border border-slate-800 text-slate-400 text-xs">
-                Itens e NCMs consolidados no cabeçalho do FCOMEX ({process.produto}).
+                Itens e NCMs consolidados do processo ({process.produto}).
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
@@ -429,7 +429,7 @@ export function ProcessDetailModal({
           <div className="space-y-3 relative z-10">
             {(!process.observacoes || process.observacoes.length === 0) ? (
               <div className="p-8 text-center bg-slate-950 rounded-xl border border-slate-800 text-slate-400 text-xs">
-                Nenhum apontamento registrado na timeline do BPM para este processo.
+                Nenhum apontamento registrado para este processo.
               </div>
             ) : (
               <div className="space-y-2">

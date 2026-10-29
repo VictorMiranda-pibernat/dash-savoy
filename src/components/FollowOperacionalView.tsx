@@ -355,7 +355,7 @@ export function FollowOperacionalView({
                       {proc.numeroProcesso}
                       {proc.documentId && (
                         <span className="block text-[10px] text-slate-500 font-normal">
-                          BPM #{proc.documentId}
+                          ID #{proc.documentId}
                         </span>
                       )}
                     </td>

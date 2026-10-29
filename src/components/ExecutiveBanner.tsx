@@ -88,7 +88,7 @@ export function ExecutiveBanner({
                 <span className="text-slate-600">•</span>
                 <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800/60 font-bold flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-emerald-400" />
-                  Monitoramento Contínuo BigQuery
+                  Monitoramento Contínuo
                 </span>
               </div>
               <h2 className="text-xl font-black text-white tracking-tight mt-1">
