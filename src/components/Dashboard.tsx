@@ -693,11 +693,10 @@ export function Dashboard({
       ],
     },
     {
-      titulo: "Controle Interno",
-      interno: true,
+      titulo: "Governança & Auditoria",
       itens: [
         { id: "auditoria", label: "Auditoria de Dados", desc: "Data Quality Score, completude de campos e integridade das 7 views", icon: FileCheck2 },
-        { id: "gestor-views", label: "Gestor de Views", desc: "Fontes conectadas, mesclagens, métricas, SLAs e armazenagem", icon: Database },
+        { id: "gestor-views", label: "Gestor de Views & Fontes", desc: "Fontes conectadas, mesclagens (joins), métricas, SLAs e regras", icon: Database },
         { id: "dicionario", label: "Dicionário de KPIs", desc: "Fichas técnicas e regras de cálculo dos indicadores", icon: HelpCircle },
         { id: "guia-operacional", label: "Guia Operacional", desc: "Marcos e fluxo operacional da importação", icon: BookOpen },
       ],
@@ -868,11 +867,31 @@ export function Dashboard({
                   Atualizado em {ultimaAtualizacao}
                 </span>
               )}
-              {modoInterno && (
-                <span className="hidden md:flex items-center gap-1 text-[10px] font-bold uppercase px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30" title="Acesso com Controle Interno habilitado">
-                  <Lock className="w-3 h-3" /> Interno
-                </span>
-              )}
+              <button
+                onClick={() => handleNavigate("auditoria")}
+                className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-sm ${
+                  activeTab === "auditoria"
+                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:border-amber-500"
+                }`}
+                title="Abrir Relatório de Auditoria de Dados e Views"
+              >
+                <FileCheck2 className="w-3.5 h-3.5 text-amber-400" />
+                <span>Auditoria</span>
+              </button>
+
+              <button
+                onClick={() => handleNavigate("gestor-views")}
+                className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-sm ${
+                  activeTab === "gestor-views"
+                    ? "bg-blue-500/20 text-blue-300 border-blue-500/40"
+                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white hover:border-blue-500"
+                }`}
+                title="Abrir Gestor de Views e Fontes BigQuery"
+              >
+                <Database className="w-3.5 h-3.5 text-blue-400" />
+                <span>Gestor de Views</span>
+              </button>
               <button
                 onClick={() => loadData(true)}
                 disabled={isRefreshing}
