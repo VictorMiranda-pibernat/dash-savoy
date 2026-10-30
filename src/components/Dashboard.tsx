@@ -245,7 +245,6 @@ export function Dashboard({
   const t = getTranslation(currentLang);
 
   type DashboardTab = "visao-geral" | "follow-operacional" | "armazenagem" | "gestor-views" | "auditoria" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
-  const INTERNAL_TABS: DashboardTab[] = ["gestor-views", "auditoria", "dicionario", "guia-operacional"];
   const [activeTab, setActiveTab] = useState<DashboardTab>("follow-operacional");
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem("savoy-sidebar") === "collapsed");
@@ -263,9 +262,8 @@ export function Dashboard({
     }
   });
 
-  useEffect(() => {
-    if (!modoInterno && INTERNAL_TABS.includes(activeTab)) setActiveTab("follow-operacional");
-  }, [modoInterno, activeTab]);
+  // Governança & Auditoria liberadas para acesso irrestrito
+  // useEffect anterior de bloqueio removido para que o usuário possa auditar as views livremente.
 
   useEffect(() => {
     localStorage.setItem("savoy-sidebar", sidebarCollapsed ? "collapsed" : "expanded");
