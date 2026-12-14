@@ -44,7 +44,9 @@ import {
   Lock,
   ChevronsLeft,
   ChevronsRight,
-  FileCheck2
+  FileCheck2,
+  ArrowLeft,
+  Printer
 } from "lucide-react";
 import { getTranslation, Language } from "../i18n";
 import { 
@@ -229,6 +231,8 @@ interface DashboardProps {
   userEmail?: string;
   userLanguage?: "pt" | "es";
   filterCacOnly?: boolean;
+  initialTab?: "visao-geral" | "follow-operacional" | "armazenagem" | "processos";
+  onBackToCover?: () => void;
   onLogout?: () => void;
 }
 
@@ -238,6 +242,8 @@ export function Dashboard({
   userName, 
   userEmail,
   userLanguage = "pt",
+  initialTab = "follow-operacional",
+  onBackToCover,
   onLogout 
 }: DashboardProps) {
   const { theme, toggleTheme } = useTheme();
@@ -245,7 +251,7 @@ export function Dashboard({
   const t = getTranslation(currentLang);
 
   type DashboardTab = "visao-geral" | "follow-operacional" | "armazenagem" | "gestor-views" | "auditoria" | "lead-time" | "modais-averbados" | "canais" | "portos" | "produtos" | "processos" | "guia-operacional" | "dicionario";
-  const [activeTab, setActiveTab] = useState<DashboardTab>("follow-operacional");
+  const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => localStorage.getItem("savoy-sidebar") === "collapsed");
 
@@ -818,9 +824,19 @@ export function Dashboard({
         {/* Rodapé do menu */}
         <div className="border-t p-3 space-y-1" style={{borderColor:'var(--border-base)'}}>
           <div className={`flex items-center gap-2 px-2 py-1.5 ${sidebarCollapsed ? "lg:hidden" : ""}`}>
-            <img src={theme === "dark" ? "/pibernat_white.svg" : "/pibernat_dark.svg"} alt="Pibernat Logística" className="h-4 w-auto object-contain opacity-80" />
+            <img src={theme === "dark" ? "/logos/pibernat-light.svg" : "/logos/pibernat-dark.svg"} alt="Pibernat Logística" className="h-4 w-auto object-contain opacity-80" />
             <span className="text-[10px] text-slate-500 truncate">Operação Pibernat Logística</span>
           </div>
+          {onBackToCover && (
+            <button
+              onClick={onBackToCover}
+              className="flex w-full items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-amber-500 hover:text-amber-400 hover:bg-amber-500/10 transition-all"
+              title="Voltar para a Capa Executiva"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              {!sidebarCollapsed && <span>Voltar à Capa</span>}
+            </button>
+          )}
           <button
             onClick={() => setSidebarCollapsed(v => !v)}
             className="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all"
@@ -906,6 +922,13 @@ export function Dashboard({
               >
                 <Download className="w-3.5 h-3.5 text-emerald-400" />
                 <span className="hidden sm:inline">Exportar</span>
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="hidden sm:flex p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 hover:text-white transition-all shadow-sm"
+                title="Imprimir / Salvar PDF"
+              >
+                <Printer className="w-4 h-4" />
               </button>
               <button
                 onClick={toggleTheme}
@@ -1377,7 +1400,7 @@ export function Dashboard({
                             name="Processos" 
                             fill="url(#gradPortos)" 
                             radius={[0, 8, 8, 0]}
-                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: [0, 8, 8, 0] }}
+                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: 8 }}
                           >
                             <LabelList dataKey="quantidade" position="right" fill="#e2e8f0" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
                           </Bar>
@@ -1430,7 +1453,7 @@ export function Dashboard({
                             name="Processos" 
                             fill="url(#gradProdutos)" 
                             radius={[0, 8, 8, 0]}
-                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: [0, 8, 8, 0] }}
+                            background={{ fill: 'rgba(255, 255, 255, 0.02)', radius: 8 }}
                           >
                             <LabelList dataKey="quantidade" position="right" fill="#e2e8f0" fontSize={11} fontWeight={700} formatter={(v: number) => formatNumberBr(v)} />
                           </Bar>

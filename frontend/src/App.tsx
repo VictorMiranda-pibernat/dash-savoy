@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode, createContext, useContext, useEffect, useState } from "react";
 import { Dashboard } from "./components/Dashboard";
+import { CoverPage, CoverTargetTab } from "./components/CoverPage";
 
 // ============================================================
 // THEME CONTEXT — Light / Dark Mode
@@ -113,19 +114,33 @@ class ErrorBoundary extends Component<Props, State> {
 }
 
 // ============================================================
-// APP ROOT — Acesso Direto ao Dashboard (Sem Login)
+// APP ROOT — Capa Executiva + Acesso Direto ao Dashboard
 // ============================================================
 export default function App() {
+  const [showCover, setShowCover] = useState(true);
+  const [initialTab, setInitialTab] = useState<CoverTargetTab>("follow-operacional");
+
   return (
     <ThemeProvider>
       <ErrorBoundary>
-        <Dashboard 
-          userRole="operacao"
-          userLogin="operacao.savoy"
-          userName="Operações Pibernat & Savoy"
-          userEmail="operacao@savoy.com.br"
-          userLanguage="pt"
-        />
+        {showCover ? (
+          <CoverPage
+            onEnter={(targetTab) => {
+              if (targetTab) setInitialTab(targetTab);
+              setShowCover(false);
+            }}
+          />
+        ) : (
+          <Dashboard
+            userRole="operacao"
+            userLogin="operacao.savoy"
+            userName="Operações Pibernat & Savoy"
+            userEmail="operacao@savoy.com.br"
+            userLanguage="pt"
+            initialTab={initialTab}
+            onBackToCover={() => setShowCover(true)}
+          />
+        )}
       </ErrorBoundary>
     </ThemeProvider>
   );

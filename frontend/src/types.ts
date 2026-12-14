@@ -27,7 +27,7 @@ export interface AuditoriaData {
 // Pibernat Logística & Savoy
 
 export type ModalType = "Rodoviário" | "Marítimo" | "Aéreo" | "Entrada/Saída Ficta" | string;
-export type CanalRfbType = "VERDE" | "AMARELO" | "VERMELHO" | "CINZA" | "NÃO PARAMETRIZADO";
+export type CanalRfbType = "VERDE" | "AMARELO" | "LARANJA" | "VERMELHO" | "CINZA" | "NÃO PARAMETRIZADO";
 export type TipoDeclaracao = "DI" | "DUIMP" | string;
 export type FarolStatusType = "no_prazo" | "atencao" | "atrasado" | "concluido";
 
@@ -125,6 +125,15 @@ export interface SavoyProcessItem {
   planta?: string;
   conhecimento?: string;
   fabricante?: string;
+  dataSaidaRecinto?: string;
+  dataLiberacaoMercadoria?: string;
+  liNumero?: string;
+  lpcoNumero?: string;
+  diSituacao?: string;
+  ceMercanteMic?: string;
+  parecerOperacional?: string;
+  slaRules?: unknown;
+  armazenagemRules?: unknown;
 }
 
 // Alias para compatibilidade

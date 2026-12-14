@@ -1,11 +1,12 @@
-.gcloudignore
 .git
 .github
-node_modules/
-scratch/
-__pycache__/
+.gitignore
+.gcloudignore
+**/node_modules
+**/__pycache__
 *.pyc
 .env
 .env.*
-dist/
+frontend/dist
+scratch
 *.log

@@ -4,13 +4,12 @@ Desenvolvido com FastAPI, Uvicorn e integração direta com o BigQuery.
 """
 
 import os
-import sys
 from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 import uvicorn
 
 from bigquery_service import SavoyBigQueryService
@@ -18,10 +17,9 @@ from bigquery_service import SavoyBigQueryService
 app = FastAPI(
     title="Savoy - Painel de Controle Operacional & Farol",
     description="Backend oficial em Python para o Dashboard Operacional e Farol de Importação da Savoy Indústria de Cosméticos",
-    version="2.0.0"
+    version="2.1.0",
 )
 
-# Habilita CORS para permitir desenvolvimento conjunto com Vite ou outras origens
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -30,9 +28,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ============================================================
-# ENDPOINTS DA API
-# ============================================================
 
 @app.get("/health")
 def health_check():
@@ -41,19 +36,20 @@ def health_check():
         "service": "savoy-kpi-dashboard",
         "client": "Savoy Indústria de Cosméticos S.A.",
         "connected_views": 7,
-        "backend": "Python / FastAPI"
+        "backend": "Python / FastAPI",
     }
+
 
 @app.get("/api/savoy/dashboard")
 @app.get("/api/kpis")
 @app.get("/api/pmi/kpis")
 def get_dashboard_data(refresh: bool = Query(False, description="Forçar atualização dos dados do BigQuery")):
     try:
-        data = SavoyBigQueryService.fetch_all_data(force_refresh=refresh)
-        return data
+        return SavoyBigQueryService.fetch_all_data(force_refresh=refresh)
     except Exception as e:
         print(f"Erro ao carregar dashboard da Savoy: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/savoy/views-manager")
 def get_views_manager(refresh: bool = Query(False)):
@@ -67,10 +63,11 @@ def get_views_manager(refresh: bool = Query(False)):
             "relacionamentos": data["viewsManager"]["relacionamentos"],
             "metricMappings": data["viewsManager"]["metricMappings"],
             "slaRules": data["viewsManager"].get("slaRules", []),
-            "armazenagemRules": data["viewsManager"].get("armazenagemRules", [])
+            "armazenagemRules": data["viewsManager"].get("armazenagemRules", []),
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/savoy/processes")
 @app.get("/api/processes")
@@ -83,13 +80,12 @@ def get_processes(
     farol: Optional[str] = None,
     canal: Optional[str] = None,
     modal: Optional[str] = None,
-    refresh: bool = Query(False)
+    refresh: bool = Query(False),
 ):
     try:
         data = SavoyBigQueryService.fetch_all_data(force_refresh=refresh)
         procs = data.get("processos", [])
 
-        # Filtros
         if search:
             s_lower = search.strip().lower()
             procs = [
@@ -125,10 +121,11 @@ def get_processes(
             "page": page,
             "limit": limit,
             "totalPages": (total_items + limit - 1) // limit if limit else 1,
-            "processes": paginated
+            "processes": paginated,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
 
 @app.get("/api/savoy/process/{process_id}")
 def get_process_detail(process_id: str):
@@ -137,13 +134,16 @@ def get_process_detail(process_id: str):
         procs = data.get("processos", [])
         p_id_clean = process_id.strip().lower()
 
-        found = next((
-            p for p in procs 
-            if str(p.get("id", "")).lower() == p_id_clean
-            or str(p.get("numeroProcesso", "")).lower() == p_id_clean
-            or str(p.get("documentId", "")).lower() == p_id_clean
-            or str(p.get("refCliente", "")).lower() == p_id_clean
-        ), None)
+        found = next(
+            (
+                p for p in procs
+                if str(p.get("id", "")).lower() == p_id_clean
+                or str(p.get("numeroProcesso", "")).lower() == p_id_clean
+                or str(p.get("documentId", "")).lower() == p_id_clean
+                or str(p.get("refCliente", "")).lower() == p_id_clean
+            ),
+            None,
+        )
 
         if not found:
             raise HTTPException(status_code=404, detail=f"Processo {process_id} não encontrado.")
@@ -151,35 +151,38 @@ def get_process_detail(process_id: str):
         return {
             "success": True,
             "client": "Savoy Indústria de Cosméticos S.A.",
-            "process": found
+            "process": found,
         }
     except HTTPException:
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 # ============================================================
 # SERVIR FRONT-END (Arquivos Estáticos em Produção e SPA)
 # ============================================================
 
 current_dir = Path(__file__).resolve().parent
-dist_dir = current_dir / "dist"
+dist_dir = current_dir.parent / "frontend" / "dist"
+if not dist_dir.exists():
+    dist_dir = current_dir / "dist"
 
 if dist_dir.exists() and (dist_dir / "index.html").exists():
-    app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
+    if (dist_dir / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=str(dist_dir / "assets")), name="assets")
+    if (dist_dir / "logos").exists():
+        app.mount("/logos", StaticFiles(directory=str(dist_dir / "logos")), name="logos")
 
     @app.get("/{full_path:path}")
     def serve_spa(full_path: str):
-        # Se for um arquivo estático existente no dist (como favicon, svgs, etc.)
         target = dist_dir / full_path
         if full_path and target.exists() and target.is_file():
             return FileResponse(target)
-        # Fallback para SPA index.html
         return FileResponse(dist_dir / "index.html")
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8080))
     print(f"[SAVOY] Dashboard Operacional & Farol Backend (Python/FastAPI) rodando na porta {port}")
-    print(f"[SAVOY] 7 Views Conectadas no BigQuery: warehouse-pibernat (consultas_programadas + SPA)")
-    uvicorn.run("server:app", host="0.0.0.0", port=port, reload=False)
-
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

@@ -44,35 +44,36 @@ export function ExecutiveBanner({
   const demurrageRisks = processes.reduce((acc, p) => acc + (p.containers?.filter(c => c.isDemurrage)?.length || 0), 0);
 
   return (
-    <div className="rounded-3xl p-6 shadow-2xl relative overflow-hidden bg-slate-900 border border-slate-800 text-slate-100 transition-all">
+    <div className="rounded-2xl p-6 shadow-md relative overflow-hidden bg-gradient-to-r from-[#0B2545] via-[#134074] to-slate-800 text-white transition-all">
       {/* Luz ambiente suave de fundo */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-80 h-80 bg-[#f5b800]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 space-y-5">
         
-        {/* Cabeçalho Limpo: Identidade Savoy & Pibernat */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
-          <div className="flex items-center gap-3.5">
-            <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800">
-              <img src="/pibernat_white.svg" alt="Pibernat" className="h-5 w-auto object-contain" />
-              <span className="text-slate-600 text-xs font-bold">✕</span>
-              <img src="/savoy_logo_white.svg" alt="Savoy" className="h-5 w-auto object-contain" />
+        {/* Cabeçalho Limpo: Identidade Savoy & Pibernat (Padrão Executivo CBA / Gerdau) */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/15">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="inline-flex items-center gap-3 bg-white/95 px-4 py-2 rounded-xl shadow-sm">
+              <img src="/logos/pibernat-dark.svg" alt="Pibernat Logística" className="h-6 w-auto object-contain" />
+              <span className="h-4 w-px bg-slate-300" />
+              <img src="/logos/savoy.svg" alt="Savoy" className="h-6 w-auto object-contain" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-white tracking-tight">Painel Executivo de Importações</span>
-                <span className="text-slate-600 text-xs">•</span>
-                <span className="text-[11px] text-amber-400 font-mono font-bold">{clientName}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-white tracking-tight">Painel Executivo — Importações Savoy</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f5b800]/20 text-[#f5b800] text-[10px] font-bold uppercase tracking-wider">
+                  {clientName}
+                </span>
               </div>
-              <p className="text-[11px] text-slate-400">Visão consolidada de volumetria, farol aduaneiro e desembaraço</p>
+              <p className="text-xs text-blue-100/85 mt-0.5">Visão consolidada de volumetria, farol aduaneiro, SLA e desembaraço</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-slate-300">
-              Base Total: <strong className="text-amber-400">{formatNumberBr(total)}</strong> processos
+            <span className="px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-blue-100">
+              Base Total: <strong className="text-[#f5b800]">{formatNumberBr(total)}</strong> processos
             </span>
-            <span className="px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1.5">
+            <span className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               Ativo
             </span>

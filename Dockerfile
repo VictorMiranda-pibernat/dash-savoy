@@ -1,41 +1,27 @@
 # Stage 1: Build React Frontend
 FROM node:20-alpine AS frontend-builder
-WORKDIR /app
-COPY package*.json ./
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
 RUN npm ci --prefer-offline || npm install
-COPY . .
+COPY frontend/ ./
 RUN npm run build
 
-# Stage 2: Python Backend (FastAPI + BigQuery)
+# Stage 2: FastAPI Backend + Static Frontend
 FROM python:3.12-slim
 WORKDIR /app
-
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
 
-# Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python requirements
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/requirements.txt ./backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt
 
-# Copy backend files and rules
-COPY server.py ./
-COPY bigquery_service.py ./
-COPY savoy_sla_rules.json ./
-COPY savoy_armazenagem_rules.json ./
-COPY farol_bi_operacional_savoy.xlsx ./
+COPY backend/ ./backend/
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-# Copy compiled frontend from Stage 1
-COPY --from=frontend-builder /app/dist ./dist
-
-# Ensure logos are present in dist
-COPY public/savoy_logo.svg ./dist/savoy_logo.svg
-COPY public/savoy_logo_white.svg ./dist/savoy_logo_white.svg
-
+WORKDIR /app/backend
 EXPOSE 8080
-
-CMD ["python", "server.py"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
